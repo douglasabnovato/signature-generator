@@ -1,6 +1,6 @@
 # MVP — Digital Identity Suite
 
-> Criado em 31/10/2026, com os critérios usados no `movies`. Revisto em 16/11/2026, contra a coluna de evidência da régua do repositório `engenharia`, e em 18/11/2026 (critérios 3, 5, 7, 8, 10, 11 e 12).
+> Criado em 31/10/2026, com os critérios usados no `movies`. Revisto em 16/11/2026, contra a coluna de evidência da régua do repositório `engenharia`, e em 18/11/2026 (critérios 3, 5, 7, 8, 10, 11 e 12). Em 07/12/2026, critério 7 e rodada 8 com o build da `master` de 19/11/2026 (PR #120, commit `dcd1331`).
 
 **Resumo:** 11 de 12 aplicáveis atendidos
 
@@ -24,7 +24,7 @@
 | 4 | Escopo enxuto | O que não entra está registrado | Atende: seção "Fora do MVP" |
 | 5 | Medição de uso | Painel da ferramenta com visitas | Parcial: o código conta `assinatura-copiada` e `assinatura-baixada` só no site publicado (teste Playwright com o domínio roteado), e o site no ar já tem o script (build da `master` de 16/11), mas a conta do GoatCounter não existe: `curl -s https://douglasabnovato.goatcounter.com/`, 18/11/2026: erro 400 "no site at this domain" (#87, do responsável) |
 | 6 | Falhas tratadas | Testes de falha, vazio e espera | Atende: `npm test`, 16/11/2026: 38 testes Vitest, 0 falhas. Falha: a cópia negada ("Não foi possível copiar") e o `toPng` que falha (mensagem, sem contar o evento). Vazio: a instrução da tela sem dados e o progresso parcial (25%). Espera: enquanto o PNG é gerado, o botão mostra "Gerando imagem…", fica desabilitado e não aceita outro clique. O app não chama rede; a cópia é imediata |
-| 7 | Desempenho aceitável | Lighthouse móvel no site publicado, 3 execuções, mediana | Atende: Lighthouse 12.8.2 móvel em `https://douglasabnovato.github.io/signature-generator/`, 18/11/2026, com o build da `master` de 16/11 (`index-CBoBlsDB.js`, mesmo md5 de um `npm run build` local do commit `cfa17b5`): LCP 1,65 / 1,50 / 1,58 s, mediana 1,58 s; TBT 79 / 52 / 193 ms, mediana 79 ms; elemento do LCP `header h1` (título da barra). Uma 4ª execução deu 1,50 s. Nenhuma foi descartada (FCP observado de 388 a 955 ms) (#116) |
+| 7 | Desempenho aceitável | Lighthouse móvel no site publicado, 3 execuções, mediana | Atende: Lighthouse 12.8.2 móvel em `https://douglasabnovato.github.io/signature-generator/`, 19/11/2026, com o build da `master` de 19/11 (`index-tPnQ_5Ou.js`, o da `gh-pages` publicada pelo deploy do commit `dcd1331`): LCP 1,58 / 1,50 / 1,50 s, mediana 1,50 s; TBT 129 / 79 / 170 ms, mediana 129 ms; elemento do LCP `header h1` (título da barra). Uma 4ª execução deu 1,58 s. Nenhuma foi descartada (FCP observado de 392 a 837 ms). Antes: 1,58 s no build de 16/11, em 18/11/2026 (#116) |
 | 8 | Acessibilidade básica | axe e teclado (Tab, Esc, foco visível) | Atende: `npm run test:e2e`, 16/11/2026. O axe (`@axe-core/playwright`, WCAG 2.x A e AA) roda sem violações em 1366 px, na tela vazia, na prévia com dados reais (fundo escuro e claro da prévia) e com os avisos da foto e do Gmail. O teste só com teclado chega aos campos com `Tab`, confere a borda de foco de 2 px e o contorno de 3 px nos 4 botões da prévia (Escuro, Claro, Copiar e Baixar), fecha a lista de produtos e o aviso com `Esc` (o aviso precisa sumir em até 1 s; sozinho, ele leva 5 s). Em 18/11/2026, `e2e/modelos.pw.ts` roda o axe nos 9 modelos, com dados reais, nos fundos escuro e claro, e mede o texto sobre gradiente contra cada cor do gradiente (o axe deixa esse caso como `incomplete`); achou 3 modelos abaixo de 4,5:1 (Moderno 2,65:1, Banner Horizontal 3,91:1, Creative Neon 3,33:1), corrigidos nas cores (#114). `e2e/celular.pw.ts`: 375 × 812 px sem rolagem horizontal (#115). O app não tem tema escuro próprio: o botão "Escuro" muda só o fundo da prévia |
 | 9 | Segurança e conformidade | `npm audit --omit=dev` e alertas do Dependabot | Atende: `npm audit --omit=dev`, 16/11/2026: 0 vulnerabilidades. `gh api "repos/douglasabnovato/signature-generator/dependabot/alerts?state=open&per_page=100"`, 16/11/2026: 0 alertas abertos. Nenhum segredo no código; nenhum dado da assinatura sai do navegador; links validados (só http e https) |
 | 10 | Entrega confiável | CI nos PRs e principal protegida | Atende: `gh api repos/douglasabnovato/signature-generator/rulesets/26932559`, 16/11/2026: ruleset `principal-protegida` ativo, com PR obrigatório, bloqueio de force push e de exclusão e os checks `build-and-test` e `e2e`. `gh api repos/douglasabnovato/signature-generator/rules/branches/master`, 18/11/2026: `deletion`, `non_fast_forward`, `pull_request` e `required_status_checks`. O CI roda nos PRs para `master` e `developer/**`. O deploy voltou: run 43888664058 do commit `cfa17b5`, 16/11/2026, verde |
@@ -50,12 +50,16 @@
 | 5 | Confirmar a meta (#100) | Com o responsável |
 | 6 | Deploy de volta no Pages (#112) | Feito: run 43888664058, 16/11/2026 |
 | 7 | Aviso do limite do Gmail (#102) e teste da falha do PNG (#103) | Feito, na `master` (PR #118) |
-| 8 | axe nos 9 modelos (#114), celular em 375 px (#115), build antigo do CRA (#113) e LCP de novo (#116) | Em PR para a sprint de 19/11, falta a principal |
+| 8 | axe nos 9 modelos (#114), celular em 375 px (#115), build antigo do CRA (#113) e LCP de novo (#116) | Feito, na `master` (PR #120, 19/11/2026) |
 | 9 | Salvar os dados do formulário no navegador (#105) | Próximo passo |
 
 ## 3. Fora do MVP
 
 Contas de usuário, modelos salvos na nuvem, editor visual, upload de foto e tema escuro do app. A lista é uma proposta e pode mudar com a decisão do responsável.
+
+## Medições de 19/11/2026
+
+Site publicado com o build da `master` de 19/11 (`index-tPnQ_5Ou.js`, o mesmo arquivo da branch `gh-pages` do deploy `4efe2cf`, "deploy: dcd1331…", do run 44525568709). Mesmo comando de 16/11, 4 vezes seguidas, todas válidas (FCP observado de 392 a 837 ms): LCP 1,58 / 1,50 / 1,50 / 1,58 s (mediana das 3 primeiras: 1,50 s), TBT 129 / 79 / 170 / 92 ms. Elemento do LCP: `header h1`. Registro original no comentário de 19/11/2026 da #116; conferido em 07/12/2026 que o site ainda serve o mesmo `index-tPnQ_5Ou.js`.
 
 ## Medições de 18/11/2026
 
