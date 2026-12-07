@@ -174,7 +174,7 @@ Feito com ❤️ por <a href="https://www.linkedin.com/in/douglasabnovato/"><img
 
 ## Estado e próximos passos (ciclo de 18/11/2026, na `master` em 19/11/2026)
 
-No ar em https://douglasabnovato.github.io/signature-generator/ (HTTP 200 em 07/12/2026), com o build da `master` de 19/11/2026 (commit `dcd1331`, `index-tPnQ_5Ou.js`). Nível Vitrine (N2): 11 de 12 critérios atendidos, conferidos em 07/12/2026, Finalizado: sim. Falta a conta do GoatCounter, do responsável (#87).
+No ar em https://douglasabnovato.github.io/signature-generator/ (HTTP 200 em 07/12/2026), com o build da `master` de 19/11/2026 (commit `dcd1331`, `index-tPnQ_5Ou.js`). Nível Vitrine (N2): 11 de 12 critérios atendidos, Finalizado: sim. O site e o critério 7 foram conferidos em 07/12/2026; os outros critérios, com a data de cada evidência em [documentacao/MVP.md](documentacao/MVP.md). Falta a conta do GoatCounter, do responsável (#87).
 
 **O que foi feito**
 
