@@ -174,7 +174,7 @@ Feito com ❤️ por <a href="https://www.linkedin.com/in/douglasabnovato/"><img
 
 ## Estado e próximos passos (ciclo de 18/11/2026, na `master` em 19/11/2026)
 
-No ar em https://douglasabnovato.github.io/signature-generator/ (HTTP 200 em 07/12/2026), com o build da `master` de 19/11/2026 (commit `dcd1331`, `index-tPnQ_5Ou.js`). Nível Vitrine (N2): 11 de 12 critérios atendidos, Finalizado: sim. O site e o critério 7 foram conferidos em 07/12/2026; os outros critérios, com a data de cada evidência em [documentacao/MVP.md](documentacao/MVP.md). Falta a conta do GoatCounter, do responsável (#87).
+No ar em https://douglasabnovato.github.io/signature-generator/ (HTTP 200 em 09/12/2026), com o build da `master` de 19/11/2026 (commit `dcd1331`, `index-tPnQ_5Ou.js`). Nível Vitrine (N2): 11 de 12 critérios atendidos, Finalizado: sim. O site foi conferido em 09/12/2026 e o critério 7 em 07/12/2026; os alertas do Dependabot e o ruleset da `master`, em 09/12/2026; os outros critérios, com a data de cada evidência em [documentacao/MVP.md](documentacao/MVP.md). Falta a conta do GoatCounter, do responsável (#87).
 
 **O que foi feito**
 
@@ -193,7 +193,7 @@ No ar em https://douglasabnovato.github.io/signature-generator/ (HTTP 200 em 07/
 **O que queremos fazer**
 
 - Do responsável: criar a conta do GoatCounter (#87), validar a assinatura no Gmail e no Outlook (#96) e confirmar a meta (#100).
-- Do código: salvar os dados no navegador (#105).
+- Do código: salvar os dados no navegador (#105) e trocar a captura do topo, da v3.1, por capturas atuais no desktop e no celular (#122).
 
 **Onde está a documentação**
 
