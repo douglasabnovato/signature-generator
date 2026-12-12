@@ -2,9 +2,12 @@
 	Digital Identity Suite 🚀
 </h4> 
 
-<h1 align="center">
-    <img alt="Signature Generator App" title="#SignatureGeneratorApp" src="./.github/signature-generator-app-v3.1-desktop.jpg" />
-</h1>
+<p align="center">
+    <img alt="App no computador, a 1366 px: barra Digital Identity Suite — Gerador Profissional; à esquerda, o formulário com produto Assinatura de E-mail, estilo Clássico e os campos preenchidos com dados de exemplo (Ada Lovelace, Engenheira de Software); à direita, a prévia da assinatura no fundo escuro, o tamanho do HTML copiado e os botões Copiar assinatura e Baixar como imagem (PNG)" src="./.github/tela-atual-1366.jpg" width="640" />
+    <img alt="App no celular, a 375 px: fim do formulário com o botão Limpar campos e, abaixo, a prévia da assinatura de Ada Lovelace no fundo escuro, com os botões Copiar assinatura e Baixar como imagem (PNG) um embaixo do outro" src="./.github/tela-atual-375.jpg" width="200" />
+</p>
+
+<p align="center"><em>O site publicado em 12/12/2026, com dados de exemplo. Para refazer as capturas: <code>node scripts/capturas.mjs</code>.</em></p>
 
 ### 🌐 Em produção
 
@@ -193,7 +196,12 @@ No ar em https://douglasabnovato.github.io/signature-generator/ (HTTP 200 em 09/
 **O que queremos fazer**
 
 - Do responsável: criar a conta do GoatCounter (#87), validar a assinatura no Gmail e no Outlook (#96) e confirmar a meta (#100).
-- Do código: salvar os dados no navegador (#105) e trocar a captura do topo, da v3.1, por capturas atuais no desktop e no celular (#122).
+- Do código: salvar os dados no navegador (#105); as capturas atuais no desktop e no celular, no topo, estão na `developer/sprint-2026-12-12` (#122).
+
+**Imagens em `.github/`**
+
+- `tela-atual-1366.jpg` e `tela-atual-375.jpg`: as capturas do topo, geradas por `scripts/capturas.mjs` no site publicado (#122).
+- `signature-generator-app-v3.0.jpg`, `signature-generator-app-v3.1-desktop.jpg`, `tela-1.jpg` a `tela-4.jpg`, `versao-v5-dark.png` e `versao-v5-vivo.png`: versões anteriores do app, guardadas como histórico; o README não as mostra mais.
 
 **Onde está a documentação**
 
