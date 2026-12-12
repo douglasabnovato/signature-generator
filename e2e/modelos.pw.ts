@@ -97,7 +97,7 @@ for (const [produto, modelos] of MODELOS) {
     await page.getByLabel(/Nome Completo/).fill("Ada Lovelace");
     await page.getByLabel(/Cargo e Setor/).fill("Engenheira de Software");
     await page.getByLabel(/Site Oficial/).fill("empresa.example.com");
-    await page.getByLabel(/Telefone de Contato/).fill("11 98888-7777");
+    await page.getByLabel(/Telefone de Contato/).fill("11 90000-0000");
     await page.getByLabel(/E-mail profissional/).fill("ada@empresa.example.com");
     if (produto.startsWith("Crachá")) {
       await page.getByLabel(/Código do Crachá/).fill("324553");
@@ -105,7 +105,7 @@ for (const [produto, modelos] of MODELOS) {
       await page.getByLabel(/Departamento/).fill("Tecnologia");
     }
     await page.getByLabel(/LinkedIn/).fill("https://www.linkedin.com/in/exemplo");
-    await page.getByLabel(/WhatsApp/).fill("+55 11 98888-7777");
+    await page.getByLabel(/WhatsApp/).fill("+55 11 90000-0000");
     const previa = page.getByRole("region", { name: "Pré-visualização" });
     for (const modelo of modelos) {
       await escolher(page, /Estilo do Design/, modelo);

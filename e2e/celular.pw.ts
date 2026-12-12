@@ -23,7 +23,7 @@ test("no celular, preenche os campos, vê a prévia e baixa sem rolagem horizont
   await page.getByLabel(/Nome Completo/).fill("Ada Lovelace");
   await page.getByLabel(/Cargo e Setor/).fill("Engenheira de Software");
   await page.getByLabel(/Site Oficial/).fill("empresa.example.com");
-  await page.getByLabel(/Telefone de Contato/).fill("11 98888-7777");
+  await page.getByLabel(/Telefone de Contato/).fill("11 90000-0000");
   await page.getByLabel(/E-mail profissional/).fill("ada@empresa.example.com");
   await expect(page.getByRole("region", { name: "Pré-visualização" })).toContainText("Ada Lovelace");
   await semRolagemLateral(page, "com a prévia");
