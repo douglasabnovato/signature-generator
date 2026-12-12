@@ -47,6 +47,7 @@ test("no celular, um e-mail longo aparece inteiro dentro do cartão, com respiro
   await page.goto("/");
   await page.getByLabel(/Nome Completo/).fill("Ada Lovelace");
   await page.getByLabel(/Cargo e Setor/).fill("Engenheira de Software");
+  await page.getByLabel(/Site Oficial/).fill("empresa.example.com");
   await page.getByLabel(/Telefone de Contato/).fill("11 90000-0000");
   await page.getByLabel(/E-mail profissional/).fill(email);
 
