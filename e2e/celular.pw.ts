@@ -74,4 +74,24 @@ test("no celular, um e-mail longo aparece inteiro dentro do cartão, com respiro
   expect(medidas.cartaoDireita, "o cartão cabe na caixa da prévia").toBeLessThanOrEqual(medidas.caixaDireita);
   await semRolagemLateral(page, "com o e-mail longo");
 });
+
+test("no celular, um cargo longo quebra a linha e a prévia não rola nos 3 modelos de e-mail (#132)", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Nome Completo/).fill("Ada Lovelace");
+  await page.getByLabel(/Cargo e Setor/).fill("Gerente de Engenharia de Plataforma");
+  await page.getByLabel(/Site Oficial/).fill("empresa.example.com");
+  await page.getByLabel(/Telefone de Contato/).fill("11 90000-0000");
+  await page.getByLabel(/E-mail profissional/).fill("ada@empresa.example.com");
+
+  const previa = page.getByRole("region", { name: "Pré-visualização" });
+  for (const modelo of ["Clássico (Divisor Vertical)", "Moderno (Card Destaque)", "Minimalista (Barra Lateral)"]) {
+    await page.getByRole("combobox", { name: /Estilo do Design/ }).click();
+    await page.getByRole("option", { name: modelo, exact: true }).click();
+    await expect(page.getByRole("combobox", { name: /Estilo do Design/ })).toHaveText(modelo);
+    await expect(previa).toContainText("Gerente de Engenharia de Plataforma");
+    const rolagem = await page.locator(".preview").evaluate((caixa) => caixa.scrollWidth - caixa.clientWidth);
+    expect(rolagem, `${modelo}: a prévia não rola na horizontal`).toBeLessThanOrEqual(0);
+  }
+  await semRolagemLateral(page, "com o cargo longo");
+});
 /* Fim de e2e/celular.pw.ts */

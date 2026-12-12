@@ -1,5 +1,5 @@
 /* Estilos da prévia (fundo claro/escuro) e da assinatura */
-.signature { max-width: 100%; white-space: nowrap; background: #ffffff; }
+.signature { max-width: 100%; background: #ffffff; }
 .preview { padding: 24px; border-radius: 8px; display: flex; flex-direction: column; align-items: safe center; justify-content: center; min-height: 220px; overflow-x: auto; }
 .preview-dark { background-color: #0b0f19; }
 .preview-light { background-color: #ffffff; border: 1px solid #e2e8f0; }
