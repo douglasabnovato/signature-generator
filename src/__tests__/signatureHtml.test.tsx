@@ -68,6 +68,12 @@ describe.each(TEMPLATES)("contato clicável em %s", (template) => {
   it("e-mail inválido não aparece", () => {
     expect(html(template, "no-photo", "ada@")).not.toContain("mailto:");
   });
+
+  it("tem respiro inline e o e-mail longo quebra a linha no HTML copiado (#128)", () => {
+    const out = html(template, "no-photo", "ada.lovelace.engenharia@departamento-de-software.example.com");
+    expect(out).toMatch(/^<table[^>]*style="[^"]*padding:\s*1\dpx/);
+    expect(out).toMatch(/<a href="mailto:[^"]+" style="[^"]*white-space:\s*normal;[^"]*word-break:\s*break-word/);
+  });
 });
 
 describe("foto na assinatura", () => {
