@@ -13,7 +13,7 @@ const EXEMPLO = {
   "Nome Completo": "Ada Lovelace",
   "Cargo e Setor": "Engenheira de Software",
   "Site Oficial": "empresa.example.com",
-  "Telefone de Contato": "11 98888-7777",
+  "Telefone de Contato": "11 90000-0000",
   "E-mail profissional": "ada@empresa.example.com",
 };
 
