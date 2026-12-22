@@ -206,6 +206,11 @@ function App() {
                 <Box ref={previewRef} className={dark ? "preview preview-dark" : "preview preview-light"}>
                   <Signature {...state} photo={state.withPhoto ? state.photo : "no-photo"} />
                 </Box>
+                {isEmail && state.template === "classic" && state.withPhoto && (
+                  <Typography className="nota-foto-previa" variant="caption" component="p" sx={{ mt: 1, color: "#475569" }}>
+                    No e-mail e no PNG, a foto fica ao lado do nome.
+                  </Typography>
+                )}
                 {isEmail && htmlLength > 0 && (
                   <Typography variant="caption" component="p" sx={{ mt: 1, color: "#475569" }}>
                     Tamanho do HTML copiado: {htmlLength.toLocaleString("pt-BR")} de {GMAIL_LIMIT.toLocaleString("pt-BR")} caracteres (limite do Gmail, estimativa).
