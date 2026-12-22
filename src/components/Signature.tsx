@@ -121,7 +121,7 @@ const Signature: React.FC<SignatureProps> = (props) => {
                         <tr><td style={{ paddingLeft: "12px", color: "#4b5563", fontWeight: "600", paddingBottom: "4px" }}>{props.position || "Cargo e Setor"}</td></tr>
                         <tr><td style={{ paddingLeft: "12px", color: "#6b7280", fontSize: "13px" }}>Tel: {phoneText("(00) 00000-0000", "#6b7280")}</td></tr>
                         {mailHref && <tr><td style={{ paddingLeft: "12px", color: "#6b7280", fontSize: "13px", whiteSpace: "normal" }}>E-mail: {emailLink("#2563eb")}</td></tr>}
-                        <tr><td style={{ paddingLeft: "12px", fontSize: "13px" }}><a href={siteHref || undefined} target="_blank" rel="noreferrer" style={{ color: "#2563eb", textDecoration: "none" }}>{props.site || "www.site.com.br"}</a></td></tr>
+                        <tr><td style={{ paddingLeft: "12px", fontSize: "13px" }}><a className="signature-site" href={siteHref || undefined} target="_blank" rel="noreferrer" style={{ color: "#2563eb", textDecoration: "none" }}>{props.site || "www.site.com.br"}</a></td></tr>
                         <tr><td style={{ paddingLeft: "12px", paddingTop: "6px" }}>{renderSocialLinks("#2563eb")}</td></tr>
                     </tbody>
                 </table>
@@ -152,7 +152,7 @@ const Signature: React.FC<SignatureProps> = (props) => {
                                 </table>
                             </td>
                         </tr>
-                        <tr><td style={{ paddingTop: "8px", fontSize: "13px", color: "#334155", whiteSpace: "normal" }}>📱 {phoneText("(00) 00000-0000", "#334155")} &nbsp;|&nbsp; 🌐 <a href={siteHref || undefined} style={{ color: "#0369a1", textDecoration: "none" }}>{props.site || "site.com.br"}</a>{mailHref && <> &nbsp;|&nbsp; ✉️ {emailLink("#0369a1")}</>}</td></tr>
+                        <tr><td style={{ paddingTop: "8px", fontSize: "13px", color: "#334155", whiteSpace: "normal" }}>📱 {phoneText("(00) 00000-0000", "#334155")} &nbsp;|&nbsp; 🌐 <a className="signature-site" href={siteHref || undefined} style={{ color: "#0369a1", textDecoration: "none" }}>{props.site || "site.com.br"}</a>{mailHref && <> &nbsp;|&nbsp; ✉️ {emailLink("#0369a1")}</>}</td></tr>
                         <tr><td style={{ paddingTop: "8px" }}>{renderSocialLinks("#0369a1")}</td></tr>
                     </tbody>
                 </table>
@@ -167,7 +167,7 @@ const Signature: React.FC<SignatureProps> = (props) => {
                         <td style={{ width: "4px", backgroundColor: "#0f172a", borderRadius: "2px" }} />
                         <td style={{ paddingLeft: "12px" }}>
                             <div style={{ fontWeight: "bold", fontSize: "16px", color: "#0f172a" }}>{props.fullName || "Seu Nome Completo"}</div>
-                            <div style={{ color: "#475569", fontSize: "13px", marginBottom: "4px" }}>{props.position || "Cargo"} — <span style={{ color: "#2563eb" }}>{props.site || "site.com"}</span></div>
+                            <div style={{ color: "#475569", fontSize: "13px", marginBottom: "4px" }}>{props.position || "Cargo"} — <span className="signature-site" style={{ color: "#2563eb" }}>{props.site || "site.com"}</span></div>
                             <div style={{ color: "#64748b", fontSize: "12px", marginBottom: "6px", whiteSpace: "normal" }}>Tel: {phoneText("(00) 00000-0000", "#64748b")}{mailHref && <> · {emailLink("#2563eb")}</>}</div>
                             <div>{renderSocialLinks("#2563eb")}</div>
                         </td>
