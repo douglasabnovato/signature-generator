@@ -137,4 +137,48 @@ test("no celular, o classic com foto não rola na prévia; o HTML copiado e o PN
   await expect(page.locator(".signature")).not.toHaveClass(/signature-export/);
   await expect(imagem).toHaveCSS("width", "72px");
 });
+
+test("a 320 e 360 px, o classic com foto não rola na prévia; a foto fica acima do texto e o PNG mantém os 110 px (#137)", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  await page.getByLabel(/Nome Completo/).fill("Ada Lovelace");
+  await page.getByLabel(/Cargo e Setor/).fill("Gerente de Engenharia de Plataforma");
+  await page.getByLabel(/Site Oficial/).fill("empresa.example.com");
+  await page.getByLabel(/Telefone de Contato/).fill("11 90000-0000");
+  await page.getByLabel(/E-mail profissional/).fill("ada@empresa.example.com");
+  await page.locator('input[name="withPhoto"]').click();
+  await page.getByLabel(/Link da Foto de Perfil/).fill("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+  await expect(page.locator(".preview .main-image")).toBeVisible();
+
+  for (const largura of [320, 360, 375]) {
+    await page.setViewportSize({ width: largura, height: 740 });
+    const { rolagem, fotoAcima } = await page.locator(".preview").evaluate((caixa) => {
+      const foto = caixa.querySelector(".main-image")!.getBoundingClientRect();
+      const nome = [...caixa.querySelectorAll("td")].find((td) => td.textContent === "Ada Lovelace")!.getBoundingClientRect();
+      return { rolagem: caixa.scrollWidth - caixa.clientWidth, fotoAcima: foto.bottom <= nome.top };
+    });
+    expect(rolagem, `a ${largura} px, a prévia não rola na horizontal`).toBeLessThanOrEqual(0);
+    expect(fotoAcima, `a ${largura} px, foto acima do texto`).toBe(largura < 375);
+    await semRolagemLateral(page, `a ${largura} px`);
+  }
+
+  /* O arranjo do celular é só da prévia: o PNG sai com a foto ao lado do texto, no tamanho cheio */
+  await page.setViewportSize({ width: 320, height: 740 });
+  const cheia = await page.locator(".signature").evaluate((no) => {
+    no.classList.add("signature-export");
+    const foto = no.querySelector(".main-image")!.getBoundingClientRect();
+    const nome = [...no.querySelectorAll("td")].find((td) => td.textContent === "Ada Lovelace")!.getBoundingClientRect();
+    const medida = { largura: no.getBoundingClientRect().width, foto: foto.width, aoLado: foto.right <= nome.left };
+    no.classList.remove("signature-export");
+    return medida;
+  });
+  expect(cheia.foto).toBe(110);
+  expect(cheia.aoLado, "no PNG, a foto fica ao lado do texto").toBe(true);
+  const [arquivo] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Baixar como imagem (PNG)" }).tap(),
+  ]);
+  const png = readFileSync(await arquivo.path());
+  expect(Math.abs(png.readUInt32BE(16) - cheia.largura * 2), "largura do PNG").toBeLessThanOrEqual(2);
+});
 /* Fim de e2e/celular.pw.ts */
