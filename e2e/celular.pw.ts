@@ -181,4 +181,87 @@ test("a 320 e 360 px, o classic com foto não rola na prévia; a foto fica acima
   const png = readFileSync(await arquivo.path());
   expect(Math.abs(png.readUInt32BE(16) - cheia.largura * 2), "largura do PNG").toBeLessThanOrEqual(2);
 });
+
+const FOTO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const NOTA = "No e-mail e no PNG, a foto fica ao lado do nome.";
+
+async function preencher(page: Page, site: string) {
+  await page.goto("/");
+  await page.getByLabel(/Nome Completo/).fill("Ada Lovelace");
+  await page.getByLabel(/Cargo e Setor/).fill("Gerente de Engenharia de Plataforma");
+  await page.getByLabel(/Site Oficial/).fill(site);
+  await page.getByLabel(/Telefone de Contato/).fill("11 90000-0000");
+  await page.getByLabel(/E-mail profissional/).fill("ada@empresa.example.com");
+}
+
+async function comFoto(page: Page) {
+  await page.locator('input[name="withPhoto"]').click();
+  await page.getByLabel(/Link da Foto de Perfil/).fill(FOTO);
+}
+
+async function escolherModelo(page: Page, modelo: string) {
+  await page.getByRole("combobox", { name: /Estilo do Design/ }).click();
+  await page.getByRole("option", { name: modelo, exact: true }).click();
+  await expect(page.getByRole("combobox", { name: /Estilo do Design/ })).toHaveText(modelo);
+}
+
+test("a 320 px, o classic sem foto e o modern mantêm o arranjo em tabela (#139)", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await preencher(page, "empresa.example.com");
+  /* O display das partes da tabela: sem o :has(.main-image) no App.css, todas virariam "block" */
+  const arranjo = () => page.locator(".signature").evaluate((no) =>
+    [...new Set([...no.querySelectorAll("tbody, tr, td")].map((el) => getComputedStyle(el).display))].sort());
+  const tabela = ["table-cell", "table-row", "table-row-group"];
+  await expect(page.locator(".preview .main-image")).toHaveCount(0);
+  expect(await arranjo(), "classic sem foto").toEqual(tabela);
+
+  await escolherModelo(page, "Moderno (Card Destaque)");
+  expect(await arranjo(), "modern sem foto").toEqual(tabela);
+  await comFoto(page);
+  await expect(page.locator(".signature img")).toBeVisible();
+  expect(await arranjo(), "modern com foto").toEqual(tabela);
+});
+
+test("a legenda da foto aparece só abaixo de 375 px, no classic com foto, e fica fora do HTML copiado (#139)", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await preencher(page, "empresa.example.com");
+  const nota = page.getByText(NOTA);
+  await expect(nota, "classic sem foto").toHaveCount(0);
+  await comFoto(page);
+  await expect(nota).toBeVisible();
+  /* O "Copiar" e o PNG saem do nó .signature: a legenda não está dentro dele */
+  await expect(page.locator(".signature")).toHaveCount(1);
+  await expect(page.locator(".signature")).not.toContainText(NOTA);
+  await semRolagemLateral(page, "com a legenda");
+  await page.setViewportSize({ width: 375, height: 740 });
+  await expect(nota, "a 375 px, a foto já fica ao lado").toBeHidden();
+  await page.setViewportSize({ width: 320, height: 740 });
+  await escolherModelo(page, "Moderno (Card Destaque)");
+  await expect(nota, "modern com foto").toHaveCount(0);
+});
+
+test("um site longo quebra a linha e o classic não rola na prévia, com e sem foto; o HTML copiado não muda (#140)", async ({ page }) => {
+  const site = "departamento-de-engenharia.empresa.example.com";
+  await preencher(page, site);
+  const link = page.locator(".signature").getByRole("link", { name: site });
+  for (const foto of [false, true]) {
+    if (foto) await comFoto(page);
+    await expect(page.locator(".preview .main-image")).toHaveCount(foto ? 1 : 0);
+    for (const largura of [320, 340, 375, 412]) {
+      await page.setViewportSize({ width: largura, height: 740 });
+      const rolagem = await page.locator(".preview").evaluate((caixa) => caixa.scrollWidth - caixa.clientWidth);
+      expect(rolagem, `a ${largura} px, ${foto ? "com" : "sem"} foto`).toBeLessThanOrEqual(0);
+      await semRolagemLateral(page, `a ${largura} px, ${foto ? "com" : "sem"} foto`);
+    }
+  }
+  /* A quebra vem só do App.css: o link copiado segue sem ela, e o PNG (signature-export) também */
+  expect(await link.getAttribute("style")).not.toMatch(/overflow-wrap|white-space/);
+  const noPng = await page.locator(".signature").evaluate((no) => {
+    no.classList.add("signature-export");
+    const quebra = getComputedStyle(no.querySelector('a[rel="noreferrer"]')!).overflowWrap;
+    no.classList.remove("signature-export");
+    return quebra;
+  });
+  expect(noPng).toBe("normal");
+});
 /* Fim de e2e/celular.pw.ts */

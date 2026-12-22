@@ -4,6 +4,10 @@
 .preview-dark { background-color: #0b0f19; }
 .preview-light { background-color: #ffffff; border: 1px solid #e2e8f0; }
 .main-image { width: 110px; height: 110px; }
+/* Site longo sem ponto de quebra (#140): o link do site do classic (o único com este rel exato) quebra a linha só na prévia, quando não cabe na caixa */
+.signature:not(.signature-export) a[rel="noreferrer"] { white-space: normal; overflow-wrap: anywhere; }
+/* Aviso de que a foto acima do texto vale só na prévia (#139); aparece junto com esse arranjo, abaixo de 375 px */
+.nota-foto-previa { display: none; }
 /* Celular (#134): a foto do classic e o respiro da caixa diminuem só na prévia, para ela não rolar na horizontal.
    O HTML copiado leva os 110 px no width do img; a classe signature-export devolve os 110 px enquanto o PNG é gerado (App.tsx) */
 @media (max-width: 480px) {
@@ -14,6 +18,7 @@
 @media (max-width: 374.98px) {
   .signature:has(.main-image):not(.signature-export) :is(tbody, tr, td) { display: block; }
   .signature:has(.main-image):not(.signature-export) td:has(.main-image) { padding: 0 0 8px 12px !important; }
+  .nota-foto-previa { display: block; }
 }
 :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
 /* Fim de App.css */
