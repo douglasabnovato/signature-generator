@@ -258,10 +258,39 @@ test("um site longo quebra a linha e o classic não rola na prévia, com e sem f
   expect(await link.getAttribute("style")).not.toMatch(/overflow-wrap|white-space/);
   const noPng = await page.locator(".signature").evaluate((no) => {
     no.classList.add("signature-export");
-    const quebra = getComputedStyle(no.querySelector('a[rel="noreferrer"]')!).overflowWrap;
+    const quebra = getComputedStyle(no.querySelector(".signature-site")!).overflowWrap;
     no.classList.remove("signature-export");
     return quebra;
   });
   expect(noPng).toBe("normal");
+});
+
+test("um site longo, com ou sem hífen, não faz o modern nem o minimalist rolar na prévia, com e sem foto (#143)", async ({ page }) => {
+  await preencher(page, "empresa.example.com");
+  for (const foto of [false, true]) {
+    if (foto) await comFoto(page);
+    for (const modelo of ["Moderno (Card Destaque)", "Minimalista (Barra Lateral)"]) {
+      await escolherModelo(page, modelo);
+      for (const site of ["departamento-de-engenharia.empresa.example.com", "departamentodeengenhariadeplataforma.example.com"]) {
+        await page.getByLabel(/Site Oficial/).fill(site);
+        await expect(page.locator(".preview .signature-site")).toHaveText(site);
+        for (const largura of [320, 340, 375, 412]) {
+          await page.setViewportSize({ width: largura, height: 740 });
+          const quando = `${modelo}, ${foto ? "com" : "sem"} foto, ${site}, a ${largura} px`;
+          const rolagem = await page.locator(".preview").evaluate((caixa) => caixa.scrollWidth - caixa.clientWidth);
+          expect(rolagem, quando).toBeLessThanOrEqual(0);
+          await semRolagemLateral(page, quando);
+        }
+      }
+      /* Só na prévia: o PNG (signature-export) sai sem a quebra */
+      const noPng = await page.locator(".signature").evaluate((no) => {
+        no.classList.add("signature-export");
+        const quebra = getComputedStyle(no.querySelector(".signature-site")!).overflowWrap;
+        no.classList.remove("signature-export");
+        return quebra;
+      });
+      expect(noPng, modelo).toBe("normal");
+    }
+  }
 });
 /* Fim de e2e/celular.pw.ts */
