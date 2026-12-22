@@ -4,5 +4,11 @@
 .preview-dark { background-color: #0b0f19; }
 .preview-light { background-color: #ffffff; border: 1px solid #e2e8f0; }
 .main-image { width: 110px; height: 110px; }
+/* Celular (#134): a foto do classic e o respiro da caixa diminuem só na prévia, para ela não rolar na horizontal.
+   O HTML copiado leva os 110 px no width do img; a classe signature-export devolve os 110 px enquanto o PNG é gerado (App.tsx) */
+@media (max-width: 480px) {
+  .preview { padding: 24px 12px; }
+  .signature:not(.signature-export) .main-image { width: 72px; height: 72px; }
+}
 :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
 /* Fim de App.css */
