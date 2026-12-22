@@ -1,4 +1,5 @@
 /* Celular (375 × 812 px): a página não rola na horizontal e os botões da prévia ficam ao alcance (#115) */
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
@@ -93,5 +94,47 @@ test("no celular, um cargo longo quebra a linha e a prévia não rola nos 3 mode
     expect(rolagem, `${modelo}: a prévia não rola na horizontal`).toBeLessThanOrEqual(0);
   }
   await semRolagemLateral(page, "com o cargo longo");
+});
+
+test("no celular, o classic com foto não rola na prévia; o HTML copiado e o PNG mantêm a foto de 110 px (#134)", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Nome Completo/).fill("Ada Lovelace");
+  await page.getByLabel(/Cargo e Setor/).fill("Gerente de Engenharia de Plataforma");
+  await page.getByLabel(/Site Oficial/).fill("empresa.example.com");
+  await page.getByLabel(/Telefone de Contato/).fill("11 90000-0000");
+  await page.getByLabel(/E-mail profissional/).fill("ada@empresa.example.com");
+  const foto = page.getByLabel(/Link da Foto de Perfil/);
+  if (!(await foto.isVisible())) await page.locator('input[name="withPhoto"]').click();
+  await foto.fill("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+
+  const imagem = page.locator(".preview .main-image");
+  await expect(imagem).toBeVisible();
+  await expect(imagem).toHaveCSS("width", "72px");
+  const rolagem = await page.locator(".preview").evaluate((caixa) => caixa.scrollWidth - caixa.clientWidth);
+  expect(rolagem, "a prévia com foto não rola na horizontal").toBeLessThanOrEqual(0);
+  await semRolagemLateral(page, "classic com foto");
+
+  /* O "Copiar" leva o outerHTML: o tamanho cheio vai nos atributos do img */
+  const html = await page.locator(".signature").evaluate((no) => no.outerHTML);
+  expect(html).toMatch(/<img[^>]*width="110px"[^>]*height="110px"/);
+  expect(html).not.toContain("signature-export");
+
+  /* Largura da assinatura com a foto de 110 px: é a que o PNG (escala 2) tem de ter */
+  const larguras = await page.locator(".signature").evaluate((no) => {
+    const previa = no.getBoundingClientRect().width;
+    no.classList.add("signature-export");
+    const cheia = no.getBoundingClientRect().width;
+    no.classList.remove("signature-export");
+    return { previa, cheia };
+  });
+  expect(larguras.cheia).toBeGreaterThan(larguras.previa);
+  const [arquivo] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Baixar como imagem (PNG)" }).tap(),
+  ]);
+  const png = readFileSync(await arquivo.path());
+  expect(Math.abs(png.readUInt32BE(16) - larguras.cheia * 2), "largura do PNG").toBeLessThanOrEqual(2);
+  await expect(page.locator(".signature")).not.toHaveClass(/signature-export/);
+  await expect(imagem).toHaveCSS("width", "72px");
 });
 /* Fim de e2e/celular.pw.ts */

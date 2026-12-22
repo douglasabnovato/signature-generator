@@ -122,6 +122,8 @@ function App() {
     const node = document.querySelector<HTMLElement>(".signature");
     if (!node || gerando) return;
     setGerando(true);
+    /* No celular a foto da prévia é menor (App.css); o PNG sai com o tamanho cheio (#134) */
+    node.classList.add("signature-export");
     try {
       const dataUrl = await toPng(node, { cacheBust: true, pixelRatio: 2 });
       const link = document.createElement("a");
@@ -133,6 +135,7 @@ function App() {
     } catch {
       notify("Não foi possível gerar a imagem (a foto pode estar em um site que bloqueia cópia). Tente outra URL de foto.", "error");
     } finally {
+      node.classList.remove("signature-export");
       setGerando(false);
     }
   };
