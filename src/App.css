@@ -10,5 +10,10 @@
   .preview { padding: 24px 12px; }
   .signature:not(.signature-export) .main-image { width: 72px; height: 72px; }
 }
+/* Abaixo de 375 px (#137): na prévia do classic com foto, a foto vai para cima do texto; ao lado, ela ainda fazia a caixa rolar */
+@media (max-width: 374.98px) {
+  .signature:has(.main-image):not(.signature-export) :is(tbody, tr, td) { display: block; }
+  .signature:has(.main-image):not(.signature-export) td:has(.main-image) { padding: 0 0 8px 12px !important; }
+}
 :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
 /* Fim de App.css */
