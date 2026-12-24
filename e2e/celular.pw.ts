@@ -293,4 +293,29 @@ test("um site longo, com ou sem hífen, não faz o modern nem o minimalist rolar
     }
   }
 });
+
+test("um site longo sem hífen fica dentro do cartão Sleek Dark, sem rolar a prévia", async ({ page }) => {
+  const site = "departamentodeengenhariadeplataforma.example.com";
+  await preencher(page, site);
+  await page.getByRole("combobox", { name: /Produto de Identidade Digital/ }).click();
+  await page.getByRole("option", { name: "Cartão de Visitas Digital", exact: true }).click();
+  await escolherModelo(page, "Sleek Dark (Minimalista Escuro)");
+  await expect(page.locator(".signature")).toContainText(site);
+  for (const largura of [320, 360, 412, 1280]) {
+    await page.setViewportSize({ width: largura, height: 740 });
+    const { rolagem, sobra } = await page.locator(".preview").evaluate((caixa, texto) => {
+      const cartao = caixa.querySelector(".signature")!;
+      const linha = [...cartao.querySelectorAll("div")].filter((el) => el.textContent?.includes(texto)).pop()!;
+      const trecho = document.createRange();
+      trecho.selectNodeContents(linha);
+      return {
+        rolagem: caixa.scrollWidth - caixa.clientWidth,
+        sobra: cartao.getBoundingClientRect().right - trecho.getBoundingClientRect().right,
+      };
+    }, site);
+    expect(rolagem, `a ${largura} px, a prévia não rola na horizontal`).toBeLessThanOrEqual(0);
+    expect(sobra, `a ${largura} px, o site termina dentro do cartão`).toBeGreaterThanOrEqual(16);
+    await semRolagemLateral(page, `a ${largura} px`);
+  }
+});
 /* Fim de e2e/celular.pw.ts */

@@ -299,7 +299,8 @@ const Signature: React.FC<SignatureProps> = (props) => {
             
             <div style={{ background: "#1e293b", padding: "8px", borderRadius: "8px", marginBottom: "10px", fontSize: "11px", color: "#cbd5e1" }}>
                 <div>📞 {props.phone || "Contato Direto"}</div>
-                <div style={{ marginTop: "4px", color: "#38bdf8" }}>🌐 {props.site || "site.com.br"}</div>
+                {/* Site longo sem hífen: quebra a linha dentro do cartão, também no PNG */}
+                <div style={{ marginTop: "4px", color: "#38bdf8", overflowWrap: "anywhere" }}>🌐 {props.site || "site.com.br"}</div>
             </div>
 
             <div style={{ display: "flex", justifyContent: "center", paddingTop: "4px" }}>
