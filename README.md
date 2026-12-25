@@ -155,6 +155,7 @@ npm install
 npm run dev       # http://localhost:5173
 npm test          # testes com Vitest
 npm run build     # gera build/ (a publicação é feita pelo GitHub Actions)
+npx playwright install chromium   # uma vez
 npm run test:e2e  # Playwright com axe e teclado, sobre o build (rode npm run build antes; Node 22.12 ou mais novo)
 npm run deploy    # alternativa manual: publica build/ na branch gh-pages
 ```
