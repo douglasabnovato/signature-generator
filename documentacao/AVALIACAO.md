@@ -1,5 +1,7 @@
 # Avaliação — Digital Identity Suite (signature-generator)
 
+> **Registro histórico, de 30/10/2026.** Descreve o projeto naquela data; o que mudou depois não está aqui. O estado de hoje está em [MVP.md](MVP.md).
+
 > Data: 30/10/2026 · Base: `master` em `3f9d978` · Complementa `ANALISE.md`.
 
 ## Evidências

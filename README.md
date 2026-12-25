@@ -104,7 +104,7 @@ A aplicação permite que profissionais criem assinaturas de e-mail limpas, crac
 - [x] Links da assinatura saneados (só http/https; `javascript:` era copiado para o e-mail)
 - [x] Cópia com a API de área de transferência (HTML + texto) e aviso quando falha
 - [x] Material UI 4 → 7, React 17 → 18, CRA 4 → Vite 8; Tailwind (sem uso) removido
-- [x] WCAG AA na aplicação (axe-core sem violações); 5 testes automatizados
+- [x] WCAG AA na aplicação (axe-core sem violações); 5 testes automatizados na época
 - Detalhes em [documentacao/](documentacao/ANALISE.md)
 
 #### Web - v5.0
