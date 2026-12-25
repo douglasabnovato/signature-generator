@@ -35,6 +35,7 @@
 
 ## Histórico
 
+- 25/12/2026 (na branch, ainda fora da `master`): `vite` 8.3.7, `ws` 8.23.4 e `semver` 6.3.2 no lock, cartão de compartilhamento de 1200 x 630 e README com os ciclos antigos em `HISTORICO.md`. No `npm audit --package-lock-only` resta o `parse5` 7 (só nos testes, exige versão maior; 0 em `--omit=dev`). O critério 9 só muda quando a correção chegar à `master`. Lighthouse do site no ar, celular, mediana de 3: 99, 100, 100 e 100; LCP 1,5 s; JavaScript 129 KB, acima da meta de 100 KB.
 - 21/12/2026: 1 alerta aberto do Dependabot sem decisão (1 de desenvolvimento; 1 crítico). Critério 9: Atende → Parcial. Resumo: 11 → 10 de 12; Finalizado: sim → não.
 - 09/12/2026: auditoria contra o código e o GitHub, sem mudar a contagem (11 de 12) nem o Finalizado. Critérios 9 e 10 conferidos de novo (0 alertas; ruleset igual); critério 11 com o [run 47834400781](https://github.com/douglasabnovato/signature-generator/actions/runs/47834400781) da sprint; o site segue com o `index-tPnQ_5Ou.js`. A #122 entrou nas tarefas.
 - 16/11/2026 (PR #117): 11 de 12. O critério 7 foi medido no build de 06/11, porque o deploy falhou com 403 (#112); medido de novo em 18/11/2026 no build da `master`.
