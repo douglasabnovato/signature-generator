@@ -9,7 +9,7 @@ import { toPng } from "html-to-image";
 import Signature from "./components/Signature";
 import CircularProgressWithLabel from "./components/CircularProgressWithLabel";
 import { SignatureData, ProductType } from "./types/signature";
-import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, hasRequiredData, mailtoLink, photoWarning, safeImage } from "./utils/signatureHelpers";
+import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, hasRequiredData, linkWarning, mailtoLink, photoWarning, safeImage } from "./utils/signatureHelpers";
 import "./App.css";
 import { trackEvent } from "./utils/metrics";
 
@@ -166,10 +166,13 @@ function App() {
     setHtmlLength(node ? node.outerHTML.length : 0);
   }, [state]);
   const gmailWarning = isEmail ? gmailLimitWarning(htmlLength, state.withPhoto && /^data:/i.test(state.photo.trim())) : "";
-  const field = (key: keyof SignatureData, label: string, type = "text", required = false) => (
-    <TextField key={key} fullWidth margin="dense" required={required} label={label} name={key} type={type}
-      value={state[key] as string} onChange={handleChange} />
-  );
+  const field = (key: keyof SignatureData, label: string, type = "text", required = false) => {
+    const aviso = type === "url" ? linkWarning(state[key] as string) : "";
+    return (
+      <TextField key={key} fullWidth margin="dense" required={required} label={label} name={key} type={type}
+        value={state[key] as string} onChange={handleChange} error={Boolean(aviso)} helperText={aviso || undefined} />
+    );
+  };
 
   return (
     <Container component="main" maxWidth="lg" sx={{ mt: 3, mb: 5 }}>
