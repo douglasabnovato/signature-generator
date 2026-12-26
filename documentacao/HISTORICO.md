@@ -6,7 +6,7 @@ Trechos que saíram do README em 25/12/2026, sem mudança no texto. O estado atu
 
 ## Estado e próximos passos (ciclo de 18/11/2026, na `master` em 19/11/2026)
 
-No ar em https://douglasabnovato.github.io/signature-generator/ (HTTP 200 em 09/12/2026), com o build da `master` de 19/11/2026 (commit `dcd1331`, `index-tPnQ_5Ou.js`). Nível Vitrine (N2): 10 de 12 critérios atendidos, Finalizado: não. Em 21/12/2026, o critério 9 voltou a Parcial: 1 alerta aberto do Dependabot sem decisão (1 de desenvolvimento; 1 crítico). O site foi conferido em 09/12/2026 e o critério 7 em 07/12/2026; os alertas do Dependabot e o ruleset da `master`, em 09/12/2026; os outros critérios, com a data de cada evidência em [documentacao/MVP.md](MVP.md). A conta do GoatCounter responde desde 25/12; falta conferir visitas no painel, com o responsável (#87).
+No ar em https://douglasabnovato.github.io/signature-generator/ (HTTP 200 em 09/12/2026), com o build da `master` de 19/11/2026 (commit `dcd1331`, `index-tPnQ_5Ou.js`). Nível Vitrine (N2): 10 de 12 critérios atendidos, Finalizado: não. O critério 9 está Parcial desde 21/12/2026: o alerta aberto foi corrigido na `master`, e falta a decisão do responsável sobre o `parse5` (nº 215), só dos testes. O site foi conferido em 09/12/2026 e o critério 7 em 07/12/2026; os alertas do Dependabot, em 26/12/2026; o ruleset da `master`, em 09/12/2026; os outros critérios, com a data de cada evidência em [documentacao/MVP.md](MVP.md). A conta do GoatCounter responde desde 25/12; falta conferir visitas no painel, com o responsável (#87).
 
 **O que foi feito**
 
