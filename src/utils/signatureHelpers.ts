@@ -10,17 +10,27 @@ export const calculateProgress = (state: SignatureData): number => {
   return Math.round((filled / fields.length) * 100);
 };
 
-/* Aceita só http(s); completa "site.com" com https:// e recusa javascript:, data: etc. (antes o link ia cru para a assinatura) */
+/* Domínio que abre na internet: tem ponto e termina com 2 caracteres ou mais, começando por letra ("Apple" sozinho não abre) */
+const DOMINIO = /^([^.]+\.)+[a-z][a-z0-9-]+$/i;
+
+/* Aceita só http(s) com domínio completo; completa "site.com" com https:// e recusa javascript:, data: etc. */
 export function safeUrl(input: string): string {
   const s = String(input || "").trim();
   if (!s) return "";
   const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(s) ? s : `https://${s}`;
   try {
     const u = new URL(withScheme);
-    return u.protocol === "https:" || u.protocol === "http:" ? u.href : "";
+    return (u.protocol === "https:" || u.protocol === "http:") && DOMINIO.test(u.hostname) ? u.href : "";
   } catch {
     return "";
   }
+}
+
+/* Aviso do campo de link preenchido com um endereço que não abre; vazio quando está certo ou em branco */
+export function linkWarning(input: string, exemplo = "empresa.com.br"): string {
+  return String(input || "").trim() && !safeUrl(input)
+    ? `Use o formato ${exemplo}.`
+    : "";
 }
 
 /* Imagem da foto: URL http(s) ou data:image base64 */

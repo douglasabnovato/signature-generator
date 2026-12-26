@@ -9,7 +9,7 @@ import { toPng } from "html-to-image";
 import Signature from "./components/Signature";
 import CircularProgressWithLabel from "./components/CircularProgressWithLabel";
 import { SignatureData, ProductType } from "./types/signature";
-import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, hasRequiredData, mailtoLink, photoWarning, safeImage } from "./utils/signatureHelpers";
+import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, hasRequiredData, linkWarning, mailtoLink, photoWarning, safeImage } from "./utils/signatureHelpers";
 import "./App.css";
 import { trackEvent } from "./utils/metrics";
 
@@ -94,10 +94,24 @@ async function copySignature(node: HTMLElement): Promise<void> {
   if (!ok) throw new Error("copy failed");
 }
 
+/* Exemplo de endereço no aviso de cada rede; o site usa o padrão de linkWarning */
+const EXEMPLO_LINK: Partial<Record<keyof SignatureData, string>> = {
+  linkedinUrl: "linkedin.com/in/nome",
+  githubUrl: "github.com/nome",
+  instagramUrl: "instagram.com/nome",
+  youtubeUrl: "youtube.com/@canal",
+};
+
 function App() {
   const [state, setState] = useState<SignatureData>(initialState);
   const [toast, setToast] = useState<{ open: boolean; message: string; severity: "success" | "error" }>({ open: false, message: "", severity: "success" });
   const [dark, setDark] = useState(true);
+  /* Campos de que a pessoa já saiu: o aviso de formato só aparece depois disso, para não acusar erro no meio da digitação */
+  const [tocado, setTocado] = useState<Record<string, boolean>>({});
+  const handleBlur = (event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name } = event.target;
+    setTocado((prev) => (prev[name] ? prev : { ...prev, [name]: true }));
+  };
   const previewRef = useRef<HTMLDivElement>(null);
   const [htmlLength, setHtmlLength] = useState(0);
   const [gerando, setGerando] = useState(false);
@@ -156,7 +170,7 @@ function App() {
   const ready = hasRequiredData(state);
   const photoInvalid = state.withPhoto && state.photo.trim() !== "" && !safeImage(state.photo);
   const photoHint = state.withPhoto && !photoInvalid && state.productType === "email-signature" ? photoWarning(state.photo) : "";
-  const emailInvalid = state.email.trim() !== "" && !mailtoLink(state.email);
+  const emailInvalid = Boolean(tocado.email) && state.email.trim() !== "" && !mailtoLink(state.email);
   const pristine = JSON.stringify(state) === JSON.stringify(initialState);
   const isEmail = state.productType === "email-signature";
 
@@ -166,10 +180,15 @@ function App() {
     setHtmlLength(node ? node.outerHTML.length : 0);
   }, [state]);
   const gmailWarning = isEmail ? gmailLimitWarning(htmlLength, state.withPhoto && /^data:/i.test(state.photo.trim())) : "";
-  const field = (key: keyof SignatureData, label: string, type = "text", required = false) => (
-    <TextField key={key} fullWidth margin="dense" required={required} label={label} name={key} type={type}
-      value={state[key] as string} onChange={handleChange} />
-  );
+  const field = (key: keyof SignatureData, label: string, type = "text", required = false) => {
+    const url = type === "url";
+    const aviso = url && tocado[key] ? linkWarning(state[key] as string, EXEMPLO_LINK[key]) : "";
+    return (
+      <TextField key={key} fullWidth margin="dense" required={required} label={label} name={key} type={type}
+        value={state[key] as string} onChange={handleChange} onBlur={url ? handleBlur : undefined}
+        error={Boolean(aviso)} helperText={url ? aviso || " " : undefined} />
+    );
+  };
 
   return (
     <Container component="main" maxWidth="lg" sx={{ mt: 3, mb: 5 }}>
@@ -193,7 +212,7 @@ function App() {
                 {TEMPLATES[state.productType].map(([v, l]) => <MenuItem key={v} value={v}>{l}</MenuItem>)}
               </TextField>
               {REQUIRED.map(([k, l, t]) => field(k, l, t, true))}
-              <TextField fullWidth margin="dense" label="E-mail profissional (opcional)" name="email" type="email" value={state.email} onChange={handleChange}
+              <TextField fullWidth margin="dense" label="E-mail profissional (opcional)" name="email" type="email" value={state.email} onChange={handleChange} onBlur={handleBlur}
                 error={emailInvalid} helperText={emailInvalid ? "Use o formato nome@empresa.com.br." : "Vira um link mailto: na assinatura."} />
               {state.productType === "digital-badge" && BADGE.map(([k, l]) => field(k, l))}
               {SOCIAL.map(([k, l]) => field(k, l, k === "whatsappNumber" ? "tel" : "url"))}
@@ -203,7 +222,7 @@ function App() {
                   error={photoInvalid} helperText={photoInvalid ? "Use um link https:// para uma imagem (ou uma imagem em base64)." : photoHint || " "}
                   slotProps={{ formHelperText: { sx: photoHint ? { color: "#92400e" } : undefined } }} />
               )}
-              <Button disabled={pristine} onClick={() => setState(initialState)} color="secondary" sx={{ mt: 1 }}>Limpar campos</Button>
+              <Button disabled={pristine} onClick={() => { setState(initialState); setTocado({}); }} color="secondary" sx={{ mt: 1 }}>Limpar campos</Button>
             </Box>
           </Paper>
         </Grid>

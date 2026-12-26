@@ -335,4 +335,23 @@ test("um site longo sem hífen fica dentro do cartão Sleek Dark, sem rolar a pr
     await semRolagemLateral(page, `a ${largura} px`);
   }
 });
+
+for (const width of [320, 375, 1366]) {
+  test(`a ${width} px, o aviso de link só aparece ao sair do campo e não empurra o formulário`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto("/");
+    const altura = () => page.locator("form").evaluate((el) => el.getBoundingClientRect().height);
+    const antes = await altura();
+    for (const rotulo of [/Site Oficial/, /Link do LinkedIn/, /Link do GitHub/, /Link do Instagram/, /Link do Canal no YouTube/]) {
+      const campo = page.getByLabel(rotulo);
+      await campo.pressSequentially("Ada");
+      await expect(campo, "ainda digitando").toHaveAttribute("aria-invalid", "false");
+      await campo.blur();
+      await expect(campo).toHaveAttribute("aria-invalid", "true");
+      expect(await altura(), `altura do formulário com o aviso de ${rotulo}`).toBe(antes);
+    }
+    await semRolagemLateral(page, "com os cinco avisos");
+  });
+}
+
 /* Fim de e2e/celular.pw.ts */

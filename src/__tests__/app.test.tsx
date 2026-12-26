@@ -23,6 +23,10 @@ describe("regras", () => {
     expect(safeImage("javascript:alert(1)")).toBe("");
     expect(safeImage("data:image/png;base64,iVBORw0KGgo=")).toMatch(/^data:image\/png/);
   });
+  it("safeUrl recusa endereço sem ponto, que o navegador não abre", () => {
+    for (const s of ["Apple", "https://apple", "https://apple/loja", "apple.", "apple.c", "www.", "http://localhost", "1.5"]) expect(safeUrl(s), s).toBe("");
+    for (const s of ["apple.com", "www.apple.com/br", "https://empresa.com.br:8080/a?b=1", "ação.com.br", "loja.museum"]) expect(safeUrl(s), s).toMatch(/^https:\/\//);
+  });
   it("WhatsApp só com dígitos e avatar por iniciais", () => {
     expect(waLink("+55 (11) 90000-0000")).toBe("https://wa.me/5511900000000");
     expect(waLink("123")).toBe("");
@@ -68,6 +72,35 @@ describe("tela", () => {
     expect(preview.querySelector("img")).toBeNull();
   });
 
+  it("avisa quando o site ou uma rede está sem o final do endereço, e não monta o link", async () => {
+    render(<App />);
+    await fillRequired("Apple");
+    const site = screen.getByLabelText(/Site Oficial/);
+    const preview = screen.getByRole("region", { name: "Pré-visualização" });
+    const descricao = (campo: HTMLElement) => document.getElementById(campo.getAttribute("aria-describedby") ?? "")?.textContent ?? "";
+    expect(site.getAttribute("aria-invalid")).toBe("true");
+    expect(descricao(site)).toContain("empresa.com.br");
+    expect(preview.textContent).toContain("Apple");
+    expect(preview.querySelector('a[href*="apple"]')).toBeNull();
+
+    await userEvent.type(site, ".com");
+    expect(site.getAttribute("aria-invalid")).toBe("false");
+    expect(descricao(site)).not.toContain("Use o formato");
+    expect(preview.querySelector('a[href="https://apple.com/"]')).not.toBeNull();
+
+    const linkedin = screen.getByLabelText(/Link do LinkedIn/);
+    await userEvent.type(linkedin, "ada");
+    expect(linkedin.getAttribute("aria-invalid"), "ainda digitando").toBe("false");
+    await userEvent.tab();
+    expect(linkedin.getAttribute("aria-invalid")).toBe("true");
+    expect(descricao(linkedin)).toContain("linkedin.com/in/nome");
+
+    await userEvent.click(screen.getByRole("button", { name: "Limpar campos" }));
+    await userEvent.type(site, "App");
+    expect(site.getAttribute("aria-invalid"), "limpar recomeça sem aviso").toBe("false");
+    expect(preview.querySelector('a[href="https://ada/"]')).toBeNull();
+  });
+
   it("abre com um exemplo identificado, sem botão de copiar ou baixar, que some ao digitar", async () => {
     render(<App />);
     const preview = screen.getByRole("region", { name: "Pré-visualização" });
@@ -109,6 +142,8 @@ describe("e-mail e foto", () => {
     await fillRequired();
     const email = screen.getByLabelText(/E-mail profissional/);
     await userEvent.type(email, "ada@");
+    expect(screen.queryByText(/Use o formato nome@empresa/), "ainda digitando").toBeNull();
+    await userEvent.tab();
     expect(screen.getByText(/Use o formato nome@empresa/)).toBeTruthy();
     await userEvent.type(email, "empresa.com.br");
     const preview = screen.getByRole("region", { name: "Pré-visualização" });
