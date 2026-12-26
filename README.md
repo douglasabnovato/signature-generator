@@ -2,17 +2,23 @@
 	Digital Identity Suite 🚀
 </h4> 
 
-<h1 align="center">
-    <img alt="Signature Generator App" title="#SignatureGeneratorApp" src="./.github/signature-generator-app-v3.1-desktop.jpg" />
-</h1>
+<p align="center">
+    <img alt="App no computador, a 1366 px: barra Digital Identity Suite — Gerador Profissional; à esquerda, o formulário com produto Assinatura de E-mail, estilo Clássico e os campos preenchidos com dados de exemplo (Ada Lovelace, Engenheira de Software); à direita, a prévia da assinatura no fundo escuro, o tamanho do HTML copiado e os botões Copiar assinatura e Baixar como imagem (PNG)" src="./.github/tela-atual-1366.jpg" width="640" />
+    <img alt="App no celular, a 375 px: fim do formulário com o botão Limpar campos e, abaixo, a prévia da assinatura de Ada Lovelace no fundo escuro, com os botões Copiar assinatura e Baixar como imagem (PNG) um embaixo do outro" src="./.github/tela-atual-375.jpg" width="200" />
+</p>
+
+<p align="center"><em>Capturas de 26/12/2026, da versão deste README rodando no computador, com dados de exemplo. Para refazer as capturas: <code>node scripts/capturas.mjs</code>.</em></p>
 
 ### 🌐 Em produção
 
 - URL: https://douglasabnovato.github.io/signature-generator/
 - Hospedagem: GitHub Pages, publicado pelo GitHub Actions a cada push na `master`
-- Conferido em 07/12/2026: o site no ar (HTTP 200) serve `assets/index-tPnQ_5Ou.js`, o mesmo arquivo da branch `gh-pages` publicada pelo deploy do commit `dcd1331` da `master` (PR #120, 19/11/2026, run 44525568709 verde). O 403 de 16/11 (#112) passou com um novo run.
 - Passo a passo: [documentacao/DEPLOY.md](documentacao/DEPLOY.md)
 - Avaliação e plano: [documentacao/AVALIACAO.md](documentacao/AVALIACAO.md) · [documentacao/PLANO-ESTRATEGICO.md](documentacao/PLANO-ESTRATEGICO.md)
+
+### Estado
+
+Critérios, testes e medições: [documentacao/MVP.md](documentacao/MVP.md). O que falta: [issues abertas](https://github.com/douglasabnovato/signature-generator/issues). Ciclos anteriores: [documentacao/HISTORICO.md](documentacao/HISTORICO.md).
 
 ### 💻 Sobre o projeto
 
@@ -101,7 +107,7 @@ A aplicação permite que profissionais criem assinaturas de e-mail limpas, crac
 - [x] Links da assinatura saneados (só http/https; `javascript:` era copiado para o e-mail)
 - [x] Cópia com a API de área de transferência (HTML + texto) e aviso quando falha
 - [x] Material UI 4 → 7, React 17 → 18, CRA 4 → Vite 8; Tailwind (sem uso) removido
-- [x] WCAG AA na aplicação (axe-core sem violações); 5 testes automatizados
+- [x] WCAG AA na aplicação (axe-core sem violações); 5 testes automatizados na época
 - Detalhes em [documentacao/](documentacao/ANALISE.md)
 
 #### Web - v5.0
@@ -148,10 +154,11 @@ Além disto, é bom ter um editor para trabalhar com o código como o **VSCode**
 ```bash
 git clone https://github.com/douglasabnovato/signature-generator
 cd signature-generator
-npm install
+npm ci
 npm run dev       # http://localhost:5173
 npm test          # testes com Vitest
 npm run build     # gera build/ (a publicação é feita pelo GitHub Actions)
+npx playwright install chromium   # uma vez
 npm run test:e2e  # Playwright com axe e teclado, sobre o build (rode npm run build antes; Node 22.12 ou mais novo)
 npm run deploy    # alternativa manual: publica build/ na branch gh-pages
 ```
@@ -171,32 +178,3 @@ Este projeto está sob a licença MIT.
 ---
 
 Feito com ❤️ por <a href="https://www.linkedin.com/in/douglasabnovato/"><img src="https://img.shields.io/static/v1?label=Dev&message=douglasabnovato&color=7159c1&style=for-the-badge&logo=ghost"/></a>👋🏽
-
-## Estado e próximos passos (ciclo de 18/11/2026, na `master` em 19/11/2026)
-
-No ar em https://douglasabnovato.github.io/signature-generator/ (HTTP 200 em 09/12/2026), com o build da `master` de 19/11/2026 (commit `dcd1331`, `index-tPnQ_5Ou.js`). Nível Vitrine (N2): 11 de 12 critérios atendidos, Finalizado: sim. O site foi conferido em 09/12/2026 e o critério 7 em 07/12/2026; os alertas do Dependabot e o ruleset da `master`, em 09/12/2026; os outros critérios, com a data de cada evidência em [documentacao/MVP.md](documentacao/MVP.md). Falta a conta do GoatCounter, do responsável (#87).
-
-**O que foi feito**
-
-- axe nos 9 modelos, nos dois fundos da prévia: 3 modelos tinham texto abaixo de 4,5:1 e tiveram as cores do texto ajustadas; no Creative Neon, o fim do gradiente ficou mais escuro (#114, ciclo de 18/11/2026).
-- Teste no celular (375 px) sem rolagem horizontal (#115) e remoção do build antigo do CRA de `docs/` (#113) (ciclo de 18/11/2026).
-- LCP medido de novo no site publicado: mediana 1,58 s no build de 16/11 (18/11/2026) e 1,50 s no build de 19/11, o que está no ar (#116).
-- O ciclo de 18/11/2026 (#113 a #116) entrou na `master` pelo PR #120, em 19/11/2026.
-- Aviso quando a assinatura passa do limite de 10.000 caracteres do Gmail, com o tamanho do HTML copiado na tela (#102, ciclo de 16/11/2026).
-- Teste da falha do download do PNG (#103) e axe e teclado no Playwright; o teste achou o contorno de foco sumido nos botões do MUI, corrigido no tema (ciclo de 16/11/2026).
-- PRs #72 e #68 do Dependabot fechados: pacotes do CRA que o projeto não usa mais (#104).
-- GoatCounter ligado ao código `douglasabnovato`, só no site publicado, e fluxo principal no Playwright com o job `e2e` no CI (PR #111).
-- `master` protegida pelo ruleset `principal-protegida`, com os checks `build-and-test` e `e2e` (PR #109).
-- Telefone `tel:`, e-mail `mailto:`, aviso da foto e CI nos PRs para `developer/**` (PR #99).
-- Assinatura de e-mail compatível, com teste do HTML (PR #95), e região principal para leitores de tela (PR #97).
-
-**O que queremos fazer**
-
-- Do responsável: criar a conta do GoatCounter (#87), validar a assinatura no Gmail e no Outlook (#96) e confirmar a meta (#100).
-- Do código: salvar os dados no navegador (#105) e trocar a captura do topo, da v3.1, por capturas atuais no desktop e no celular (#122).
-
-**Onde está a documentação**
-
-- [documentacao/MVP.md](documentacao/MVP.md): critérios, evidências e medições.
-- [documentacao/PLANO-DE-ACAO.md](documentacao/PLANO-DE-ACAO.md): seção "Ciclo de 16/11/2026", com pesquisa, produto e engenharia.
-- [documentacao/DEPLOY.md](documentacao/DEPLOY.md): publicação no GitHub Pages (pela branch `gh-pages`) e o histórico do 403 de 16/11/2026.

@@ -16,8 +16,8 @@ const Signature: React.FC<SignatureProps> = (props) => {
         ? <a href={telHref} style={{ color, textDecoration: "none" }}>{props.phone}</a>
         : <>{props.phone || fallback}</>;
 
-    /* E-mail clicável (mailto:), só quando válido */
-    const emailLink = (color: string) => <a href={mailHref} style={{ color, textDecoration: "none" }}>{props.email.trim()}</a>;
+    /* E-mail clicável (mailto:), só quando válido; um e-mail longo quebra a linha em vez de passar da borda (#128) */
+    const emailLink = (color: string) => <a href={mailHref} style={{ color, textDecoration: "none", whiteSpace: "normal", wordBreak: "break-word", overflowWrap: "anywhere" }}>{props.email.trim()}</a>;
 
     /* Ícones de redes sociais com SVGs inline; só aparecem links http(s) válidos */
     const renderSocialIcons = (size = "20px") => {
@@ -109,7 +109,7 @@ const Signature: React.FC<SignatureProps> = (props) => {
         // Estilo 1: Classic Executive Vertical
         if (props.template === "classic") {
             return (
-                <table cellPadding={0} cellSpacing={0} className={"signature"} style={{ fontFamily: "sans-serif", fontSize: "14px", color: "#333" }}>
+                <table cellPadding={0} cellSpacing={0} className={"signature"} style={{ fontFamily: "sans-serif", fontSize: "14px", color: "#333", padding: "12px" }}>
                     <tbody>
                         <tr>
                             {props.photo !== "no-photo" && <td rowSpan={mailHref ? 6 : 5} style={{ paddingRight: "12px" }}>
@@ -120,8 +120,8 @@ const Signature: React.FC<SignatureProps> = (props) => {
                         </tr>
                         <tr><td style={{ paddingLeft: "12px", color: "#4b5563", fontWeight: "600", paddingBottom: "4px" }}>{props.position || "Cargo e Setor"}</td></tr>
                         <tr><td style={{ paddingLeft: "12px", color: "#6b7280", fontSize: "13px" }}>Tel: {phoneText("(00) 00000-0000", "#6b7280")}</td></tr>
-                        {mailHref && <tr><td style={{ paddingLeft: "12px", color: "#6b7280", fontSize: "13px" }}>E-mail: {emailLink("#2563eb")}</td></tr>}
-                        <tr><td style={{ paddingLeft: "12px", fontSize: "13px" }}><a href={siteHref || undefined} target="_blank" rel="noreferrer" style={{ color: "#2563eb", textDecoration: "none" }}>{props.site || "www.site.com.br"}</a></td></tr>
+                        {mailHref && <tr><td style={{ paddingLeft: "12px", color: "#6b7280", fontSize: "13px", whiteSpace: "normal" }}>E-mail: {emailLink("#2563eb")}</td></tr>}
+                        <tr><td style={{ paddingLeft: "12px", fontSize: "13px" }}><a className="signature-site" href={siteHref || undefined} target="_blank" rel="noreferrer" style={{ color: "#2563eb", textDecoration: "none" }}>{props.site || "www.site.com.br"}</a></td></tr>
                         <tr><td style={{ paddingLeft: "12px", paddingTop: "6px" }}>{renderSocialLinks("#2563eb")}</td></tr>
                     </tbody>
                 </table>
@@ -152,7 +152,7 @@ const Signature: React.FC<SignatureProps> = (props) => {
                                 </table>
                             </td>
                         </tr>
-                        <tr><td style={{ paddingTop: "8px", fontSize: "13px", color: "#334155" }}>📱 {phoneText("(00) 00000-0000", "#334155")} &nbsp;|&nbsp; 🌐 <a href={siteHref || undefined} style={{ color: "#0369a1", textDecoration: "none" }}>{props.site || "site.com.br"}</a>{mailHref && <> &nbsp;|&nbsp; ✉️ {emailLink("#0369a1")}</>}</td></tr>
+                        <tr><td style={{ paddingTop: "8px", fontSize: "13px", color: "#334155", whiteSpace: "normal" }}>📱 {phoneText("(00) 00000-0000", "#334155")} &nbsp;|&nbsp; 🌐 <a className="signature-site" href={siteHref || undefined} style={{ color: "#0369a1", textDecoration: "none" }}>{props.site || "site.com.br"}</a>{mailHref && <> &nbsp;|&nbsp; ✉️ {emailLink("#0369a1")}</>}</td></tr>
                         <tr><td style={{ paddingTop: "8px" }}>{renderSocialLinks("#0369a1")}</td></tr>
                     </tbody>
                 </table>
@@ -161,14 +161,14 @@ const Signature: React.FC<SignatureProps> = (props) => {
 
         // Estilo 3: Minimalist Neo-Line
         return (
-            <table cellPadding={0} cellSpacing={0} className={"signature"} style={{ fontFamily: "sans-serif", fontSize: "14px" }}>
+            <table cellPadding={0} cellSpacing={0} className={"signature"} style={{ fontFamily: "sans-serif", fontSize: "14px", padding: "12px" }}>
                 <tbody>
                     <tr>
                         <td style={{ width: "4px", backgroundColor: "#0f172a", borderRadius: "2px" }} />
                         <td style={{ paddingLeft: "12px" }}>
                             <div style={{ fontWeight: "bold", fontSize: "16px", color: "#0f172a" }}>{props.fullName || "Seu Nome Completo"}</div>
-                            <div style={{ color: "#475569", fontSize: "13px", marginBottom: "4px" }}>{props.position || "Cargo"} — <span style={{ color: "#2563eb" }}>{props.site || "site.com"}</span></div>
-                            <div style={{ color: "#64748b", fontSize: "12px", marginBottom: "6px" }}>Tel: {phoneText("(00) 00000-0000", "#64748b")}{mailHref && <> · {emailLink("#2563eb")}</>}</div>
+                            <div style={{ color: "#475569", fontSize: "13px", marginBottom: "4px" }}>{props.position || "Cargo"} — <span className="signature-site" style={{ color: "#2563eb" }}>{props.site || "site.com"}</span></div>
+                            <div style={{ color: "#64748b", fontSize: "12px", marginBottom: "6px", whiteSpace: "normal" }}>Tel: {phoneText("(00) 00000-0000", "#64748b")}{mailHref && <> · {emailLink("#2563eb")}</>}</div>
                             <div>{renderSocialLinks("#2563eb")}</div>
                         </td>
                     </tr>
@@ -299,7 +299,8 @@ const Signature: React.FC<SignatureProps> = (props) => {
             
             <div style={{ background: "#1e293b", padding: "8px", borderRadius: "8px", marginBottom: "10px", fontSize: "11px", color: "#cbd5e1" }}>
                 <div>📞 {props.phone || "Contato Direto"}</div>
-                <div style={{ marginTop: "4px", color: "#38bdf8" }}>🌐 {props.site || "site.com.br"}</div>
+                {/* Site longo sem hífen: quebra a linha dentro do cartão, também no PNG */}
+                <div style={{ marginTop: "4px", color: "#38bdf8", overflowWrap: "anywhere" }}>🌐 {props.site || "site.com.br"}</div>
             </div>
 
             <div style={{ display: "flex", justifyContent: "center", paddingTop: "4px" }}>

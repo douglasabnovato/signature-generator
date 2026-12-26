@@ -1,5 +1,7 @@
 # Análise — Digital Identity Suite (signature-generator)
 
+> **Registro histórico, de 28/09/2026.** Descreve o projeto naquela data; o que mudou depois não está aqui. O estado de hoje está em [MVP.md](MVP.md).
+
 ## 1. Especificação
 
 Gerador de assinatura de e-mail, crachá digital e cartão de visitas digital (3 produtos × 3 modelos), com prévia ao vivo, cópia para colar no cliente de e-mail e download em PNG.

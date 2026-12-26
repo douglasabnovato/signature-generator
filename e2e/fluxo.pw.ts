@@ -11,7 +11,7 @@ async function preencher(page: Page) {
   await page.getByLabel(/Nome Completo/).fill("Ada Lovelace");
   await page.getByLabel(/Cargo e Setor/).fill("Engenheira");
   await page.getByLabel(/Site Oficial/).fill("empresa.example.com");
-  await page.getByLabel(/Telefone de Contato/).fill("11 98888-7777");
+  await page.getByLabel(/Telefone de Contato/).fill("11 90000-0000");
 }
 
 test("preenche os dados, vê a prévia e copia a assinatura", async ({ page, context }) => {
@@ -100,7 +100,7 @@ test("axe sem violações na tela vazia, na prévia com dados reais e com os avi
   await preencher(page);
   await page.getByLabel(/E-mail profissional/).fill("ada@empresa.example.com");
   await page.getByLabel(/LinkedIn/).fill("https://www.linkedin.com/in/exemplo");
-  await page.getByLabel(/WhatsApp/).fill("+55 11 98888-7777");
+  await page.getByLabel(/WhatsApp/).fill("+55 11 90000-0000");
   await expect(page.getByRole("region", { name: "Pré-visualização" })).toContainText("Ada Lovelace");
   await semViolacoes(page);
 
@@ -141,7 +141,7 @@ test("só com teclado: preenche, vê o foco, fecha a lista e o aviso com Esc e c
     [/Nome Completo/, "Ada Lovelace"],
     [/Cargo e Setor/, "Engenheira"],
     [/Site Oficial/, "empresa.example.com"],
-    [/Telefone de Contato/, "11 98888-7777"],
+    [/Telefone de Contato/, "11 90000-0000"],
   ];
   for (const [rotulo, valor] of campos) {
     const campo = page.getByLabel(rotulo);

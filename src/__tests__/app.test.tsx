@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toPng } from "html-to-image";
-import App, { initialState } from "../App";
+import App, { EXAMPLE, initialState } from "../App";
 import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, initialsAvatar, mailtoLink, photoWarning, safeImage, safeUrl, telLink, waLink } from "../utils/signatureHelpers";
 
 /* O html-to-image não desenha no jsdom: o teste controla o resultado do toPng (o vi.mock é içado para o topo) */
@@ -24,7 +24,7 @@ describe("regras", () => {
     expect(safeImage("data:image/png;base64,iVBORw0KGgo=")).toMatch(/^data:image\/png/);
   });
   it("WhatsApp só com dígitos e avatar por iniciais", () => {
-    expect(waLink("+55 (11) 98888-7777")).toBe("https://wa.me/5511988887777");
+    expect(waLink("+55 (11) 90000-0000")).toBe("https://wa.me/5511900000000");
     expect(waLink("123")).toBe("");
     expect(decodeURIComponent(initialsAvatar("Ada Lovelace"))).toContain(">AL<");
   });
@@ -32,8 +32,8 @@ describe("regras", () => {
     expect(mailtoLink(" ada@empresa.com.br ")).toBe("mailto:ada@empresa.com.br");
     expect(mailtoLink("ada@empresa")).toBe("");
     expect(mailtoLink("a b@empresa.com")).toBe("");
-    expect(telLink("+55 (11) 98888-7777")).toBe("tel:+5511988887777");
-    expect(telLink("(11) 98888-7777")).toBe("tel:11988887777");
+    expect(telLink("+55 (11) 90000-0000")).toBe("tel:+5511900000000");
+    expect(telLink("(11) 90000-0000")).toBe("tel:11900000000");
     expect(telLink("123")).toBe("");
     expect(photoWarning("data:image/png;base64,iVBORw0KGgo=")).toMatch(/base64/);
     expect(photoWarning("http://exemplo.com/f.png")).toMatch(/https/);
@@ -50,7 +50,7 @@ async function fillRequired(site = "empresa.com.br") {
   await userEvent.type(screen.getByLabelText(/Nome Completo/), "Ada Lovelace");
   await userEvent.type(screen.getByLabelText(/Cargo e Setor/), "Engenheira");
   await userEvent.type(screen.getByLabelText(/Site Oficial/), site);
-  await userEvent.type(screen.getByLabelText(/Telefone de Contato/), "11 98888-7777");
+  await userEvent.type(screen.getByLabelText(/Telefone de Contato/), "11 90000-0000");
 }
 
 describe("tela", () => {
@@ -66,6 +66,24 @@ describe("tela", () => {
     expect(preview.textContent).toContain("Ada Lovelace");
     expect(preview.querySelector('a[href^="javascript"]')).toBeNull();
     expect(preview.querySelector("img")).toBeNull();
+  });
+
+  it("abre com um exemplo identificado, sem botão de copiar ou baixar, que some ao digitar", async () => {
+    render(<App />);
+    const preview = screen.getByRole("region", { name: "Pré-visualização" });
+    expect(preview.textContent).toContain("Exemplo com dados inventados");
+    expect(preview.textContent).toContain(EXAMPLE.fullName);
+    expect(preview.querySelector(".preview-example")!.hasAttribute("inert")).toBe(true);
+    expect(screen.queryByRole("button", { name: /Copiar|Baixar/ })).toBeNull();
+    fireEvent.change(document.querySelector<HTMLInputElement>("input[name=productType]")!, { target: { value: "digital-badge" } });
+    expect(preview.textContent).toContain("CYBER ID CARD");
+    await userEvent.type(screen.getByLabelText(/Nome Completo/), "Ada");
+    expect(preview.textContent).not.toContain(EXAMPLE.fullName);
+    expect(preview.querySelector(".signature")).toBeNull();
+    await userEvent.clear(screen.getByLabelText(/Nome Completo/));
+    await fillRequired();
+    expect(preview.textContent).toContain("Ada Lovelace");
+    expect(preview.innerHTML).not.toContain("example.com");
   });
 
   it("copiar usa a área de transferência com HTML e avisa falhas", async () => {
@@ -95,7 +113,7 @@ describe("e-mail e foto", () => {
     await userEvent.type(email, "empresa.com.br");
     const preview = screen.getByRole("region", { name: "Pré-visualização" });
     expect(preview.querySelector('a[href="mailto:ada@empresa.com.br"]')).toBeTruthy();
-    expect(preview.querySelector('a[href="tel:11988887777"]')).toBeTruthy();
+    expect(preview.querySelector('a[href="tel:11900000000"]')).toBeTruthy();
   });
 
   it("avisa quando a foto da assinatura é base64", async () => {

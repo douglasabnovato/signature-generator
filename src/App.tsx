@@ -37,6 +37,18 @@ export const initialState: SignatureData = {
   specialties: ["PREDIAL", "INDUSTRIAL", "RESIDENCIAL", "MANUTENÇÃO"],
 };
 
+/* Dados inventados da prévia de exemplo: aparecem só enquanto nenhum campo obrigatório foi preenchido.
+   O telefone e o domínio são de demonstração; o exemplo não pode ser copiado nem baixado */
+export const EXAMPLE = {
+  fullName: "Nome da Pessoa",
+  position: "Cargo na Empresa",
+  site: "empresa.example.com",
+  phone: "(00) 00000-0000",
+  email: "nome@empresa.example.com",
+  linkedinUrl: "https://example.com/linkedin",
+  githubUrl: "https://example.com/github",
+} as const;
+
 const TEMPLATES: Record<ProductType, [string, string][]> = {
   "email-signature": [["classic", "Clássico (Divisor Vertical)"], ["modern", "Moderno (Card Destaque)"], ["minimalist", "Minimalista (Barra Lateral)"]],
   "digital-badge": [["tech", "Tech Cyber (Frente/Verso com QR)"], ["corporate", "Corporate Clean (Executivo)"], ["creative", "Creative Neon (Estilo Moderno)"]],
@@ -122,6 +134,8 @@ function App() {
     const node = document.querySelector<HTMLElement>(".signature");
     if (!node || gerando) return;
     setGerando(true);
+    /* No celular a foto da prévia é menor (App.css); o PNG sai com o tamanho cheio (#134) */
+    node.classList.add("signature-export");
     try {
       const dataUrl = await toPng(node, { cacheBust: true, pixelRatio: 2 });
       const link = document.createElement("a");
@@ -133,6 +147,7 @@ function App() {
     } catch {
       notify("Não foi possível gerar a imagem (a foto pode estar em um site que bloqueia cópia). Tente outra URL de foto.", "error");
     } finally {
+      node.classList.remove("signature-export");
       setGerando(false);
     }
   };
@@ -165,6 +180,10 @@ function App() {
         <Grid size={{ xs: 12, md: 6 }}>
           <Paper component="section" aria-label="Dados" sx={{ p: 3 }}>
             <Box component="form" noValidate autoComplete="off" onSubmit={(e) => e.preventDefault()}>
+              {/* No celular a prévia fica abaixo do formulário: este atalho leva até ela sem rolar tudo */}
+              <Button href="#previa" variant="outlined" fullWidth sx={{ display: { md: "none" }, minHeight: 44, mb: 1 }}>
+                {ready ? "Ver a minha prévia" : "Ver a prévia"}
+              </Button>
               <TextField select fullWidth margin="dense" label="Produto de Identidade Digital" name="productType" value={state.productType} onChange={handleChange}>
                 <MenuItem value="email-signature">Assinatura de E-mail</MenuItem>
                 <MenuItem value="digital-badge">Crachá Digital (ID Card)</MenuItem>
@@ -190,7 +209,7 @@ function App() {
         </Grid>
 
         <Grid size={{ xs: 12, md: 6 }}>
-          <Paper component="section" aria-label="Pré-visualização" sx={{ p: 3 }}>
+          <Paper component="section" id="previa" tabIndex={-1} aria-label="Pré-visualização" sx={{ p: 3, position: { md: "sticky" }, top: { md: 16 }, scrollMarginTop: 8 }}>
             {ready ? (
               <>
                 <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5, gap: 1, flexWrap: "wrap" }}>
@@ -203,6 +222,11 @@ function App() {
                 <Box ref={previewRef} className={dark ? "preview preview-dark" : "preview preview-light"}>
                   <Signature {...state} photo={state.withPhoto ? state.photo : "no-photo"} />
                 </Box>
+                {isEmail && state.template === "classic" && state.withPhoto && (
+                  <Typography className="nota-foto-previa" variant="caption" component="p" sx={{ mt: 1, color: "#475569" }}>
+                    No e-mail e no PNG, a foto fica ao lado do nome.
+                  </Typography>
+                )}
                 {isEmail && htmlLength > 0 && (
                   <Typography variant="caption" component="p" sx={{ mt: 1, color: "#475569" }}>
                     Tamanho do HTML copiado: {htmlLength.toLocaleString("pt-BR")} de {GMAIL_LIMIT.toLocaleString("pt-BR")} caracteres (limite do Gmail, estimativa).
@@ -224,9 +248,16 @@ function App() {
                 <Typography sx={{ mt: 1, color: "#475569" }}>Complete os campos obrigatórios para ver a prévia.</Typography>
               </Box>
             ) : (
-              <Typography sx={{ textAlign: "center", p: 5, color: "#475569" }}>
-                Preencha os dados obrigatórios no formulário para gerar sua identidade digital em tempo real.
-              </Typography>
+              <>
+                <Typography variant="overline" component="h2" sx={{ color: "#475569" }}>Exemplo com dados inventados</Typography>
+                {/* inert: nada do exemplo recebe foco, clique ou seleção, para ninguém copiar como se fosse seu */}
+                <div className="preview preview-light preview-example" {...{ inert: "" }}>
+                  <Signature {...initialState} {...EXAMPLE} productType={state.productType} template={state.template} photo="no-photo" />
+                </div>
+                <Typography sx={{ mt: 2, color: "#475569" }}>
+                  Preencha os dados obrigatórios no formulário para gerar sua identidade digital em tempo real. Os botões de copiar e baixar aparecem com os seus dados.
+                </Typography>
+              </>
             )}
           </Paper>
         </Grid>

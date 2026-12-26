@@ -84,7 +84,7 @@ Timebox: 40 min.
 
 **Problema e público.** Profissionais precisam de uma assinatura de e-mail, um crachá ou um cartão digital sem saber HTML ou design.
 
-**Hipótese e meta.** Pelo menos 50% de quem preenche os campos obrigatórios copia ou baixa o resultado. A meta é uma proposta; confirmar é do responsável (#100). Medir depende da conta no GoatCounter (#87).
+**Hipótese e meta.** Pelo menos 50% de quem preenche os campos obrigatórios copia ou baixa o resultado. A meta é uma proposta; confirmar é do responsável (#100). A conta do GoatCounter responde desde 25/12; falta conferir visitas no painel (#87).
 
 **O que a pesquisa trouxe.**
 
