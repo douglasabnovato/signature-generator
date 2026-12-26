@@ -27,9 +27,9 @@ export function safeUrl(input: string): string {
 }
 
 /* Aviso do campo de link preenchido com um endereço que não abre; vazio quando está certo ou em branco */
-export function linkWarning(input: string): string {
+export function linkWarning(input: string, exemplo = "empresa.com.br"): string {
   return String(input || "").trim() && !safeUrl(input)
-    ? "Use o endereço completo, como empresa.com.br. Sem isso, o link não entra na assinatura."
+    ? `Use o formato ${exemplo}.`
     : "";
 }
 

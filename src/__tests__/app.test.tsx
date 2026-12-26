@@ -85,13 +85,19 @@ describe("tela", () => {
 
     await userEvent.type(site, ".com");
     expect(site.getAttribute("aria-invalid")).toBe("false");
-    expect(descricao(site)).toBe("");
+    expect(descricao(site)).not.toContain("Use o formato");
     expect(preview.querySelector('a[href="https://apple.com/"]')).not.toBeNull();
 
     const linkedin = screen.getByLabelText(/Link do LinkedIn/);
     await userEvent.type(linkedin, "ada");
+    expect(linkedin.getAttribute("aria-invalid"), "ainda digitando").toBe("false");
+    await userEvent.tab();
     expect(linkedin.getAttribute("aria-invalid")).toBe("true");
-    expect(descricao(linkedin)).toContain("endereço completo");
+    expect(descricao(linkedin)).toContain("linkedin.com/in/nome");
+
+    await userEvent.click(screen.getByRole("button", { name: "Limpar campos" }));
+    await userEvent.type(site, "App");
+    expect(site.getAttribute("aria-invalid"), "limpar recomeça sem aviso").toBe("false");
     expect(preview.querySelector('a[href="https://ada/"]')).toBeNull();
   });
 
@@ -136,6 +142,8 @@ describe("e-mail e foto", () => {
     await fillRequired();
     const email = screen.getByLabelText(/E-mail profissional/);
     await userEvent.type(email, "ada@");
+    expect(screen.queryByText(/Use o formato nome@empresa/), "ainda digitando").toBeNull();
+    await userEvent.tab();
     expect(screen.getByText(/Use o formato nome@empresa/)).toBeTruthy();
     await userEvent.type(email, "empresa.com.br");
     const preview = screen.getByRole("region", { name: "Pré-visualização" });
