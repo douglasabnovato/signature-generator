@@ -7,7 +7,7 @@
     <img alt="App no celular, a 375 px: fim do formulário com o botão Limpar campos e, abaixo, a prévia da assinatura de Ada Lovelace no fundo escuro, com os botões Copiar assinatura e Baixar como imagem (PNG) um embaixo do outro" src="./.github/tela-atual-375.jpg" width="200" />
 </p>
 
-<p align="center"><em>O site publicado em 12/12/2026, com dados de exemplo. Para refazer as capturas: <code>node scripts/capturas.mjs</code>.</em></p>
+<p align="center"><em>Capturas de 26/12/2026, da versão deste README rodando no computador, com dados de exemplo. Para refazer as capturas: <code>node scripts/capturas.mjs</code>.</em></p>
 
 ### 🌐 Em produção
 
