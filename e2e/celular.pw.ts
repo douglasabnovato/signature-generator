@@ -43,6 +43,23 @@ test("no celular, preenche os campos, vê a prévia e baixa sem rolagem horizont
   await expect(page.getByText("Imagem PNG baixada.")).toBeVisible();
   await semRolagemLateral(page, "com o aviso de download");
 });
+test("no celular, o atalho leva à prévia de exemplo, que não recebe foco nem é copiada", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  const previa = page.getByRole("region", { name: "Pré-visualização" });
+  await expect(previa).not.toBeInViewport();
+  const atalho = page.getByRole("link", { name: "Ver a prévia" });
+  await expect(atalho).toBeInViewport({ ratio: 1 });
+  await atalho.tap();
+  await expect(page.locator(".preview-example")).toBeInViewport({ ratio: 1 });
+  await expect(previa).toContainText("Exemplo com dados inventados");
+  await expect(page.getByRole("button", { name: /Copiar|Baixar/ })).toHaveCount(0);
+  await page.evaluate(() => navigator.clipboard.writeText("antes"));
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Control+c");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).not.toContain("Nome da Pessoa");
+  await semRolagemLateral(page, "com o exemplo");
+});
 test("no celular, um e-mail longo aparece inteiro dentro do cartão, com respiro e sem rolagem na prévia (#128)", async ({ page }) => {
   const email = "ada.lovelace.engenharia@departamento-de-software.example.com";
   await page.goto("/");

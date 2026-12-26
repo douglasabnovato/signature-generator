@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toPng } from "html-to-image";
-import App, { initialState } from "../App";
+import App, { EXAMPLE, initialState } from "../App";
 import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, initialsAvatar, mailtoLink, photoWarning, safeImage, safeUrl, telLink, waLink } from "../utils/signatureHelpers";
 
 /* O html-to-image não desenha no jsdom: o teste controla o resultado do toPng (o vi.mock é içado para o topo) */
@@ -66,6 +66,24 @@ describe("tela", () => {
     expect(preview.textContent).toContain("Ada Lovelace");
     expect(preview.querySelector('a[href^="javascript"]')).toBeNull();
     expect(preview.querySelector("img")).toBeNull();
+  });
+
+  it("abre com um exemplo identificado, sem botão de copiar ou baixar, que some ao digitar", async () => {
+    render(<App />);
+    const preview = screen.getByRole("region", { name: "Pré-visualização" });
+    expect(preview.textContent).toContain("Exemplo com dados inventados");
+    expect(preview.textContent).toContain(EXAMPLE.fullName);
+    expect(preview.querySelector(".preview-example")!.hasAttribute("inert")).toBe(true);
+    expect(screen.queryByRole("button", { name: /Copiar|Baixar/ })).toBeNull();
+    fireEvent.change(document.querySelector<HTMLInputElement>("input[name=productType]")!, { target: { value: "digital-badge" } });
+    expect(preview.textContent).toContain("CYBER ID CARD");
+    await userEvent.type(screen.getByLabelText(/Nome Completo/), "Ada");
+    expect(preview.textContent).not.toContain(EXAMPLE.fullName);
+    expect(preview.querySelector(".signature")).toBeNull();
+    await userEvent.clear(screen.getByLabelText(/Nome Completo/));
+    await fillRequired();
+    expect(preview.textContent).toContain("Ada Lovelace");
+    expect(preview.innerHTML).not.toContain("example.com");
   });
 
   it("copiar usa a área de transferência com HTML e avisa falhas", async () => {
