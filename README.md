@@ -16,6 +16,10 @@
 - Passo a passo: [documentacao/DEPLOY.md](documentacao/DEPLOY.md)
 - Avaliação e plano: [documentacao/AVALIACAO.md](documentacao/AVALIACAO.md) · [documentacao/PLANO-ESTRATEGICO.md](documentacao/PLANO-ESTRATEGICO.md)
 
+### Estado
+
+Critérios, testes e medições: [documentacao/MVP.md](documentacao/MVP.md). O que falta: [issues abertas](https://github.com/douglasabnovato/signature-generator/issues). Ciclos anteriores: [documentacao/HISTORICO.md](documentacao/HISTORICO.md).
+
 ### 💻 Sobre o projeto
 
 ♻️ **Digital Identity Suite** é uma evolução profissional do clássico Signature Generator. A aplicação oferece um painel inteligente e responsivo para preenchimento de dados e geração em tempo real de identidades visuais corporativas e pessoais para o mercado digital.
@@ -174,7 +178,3 @@ Este projeto está sob a licença MIT.
 ---
 
 Feito com ❤️ por <a href="https://www.linkedin.com/in/douglasabnovato/"><img src="https://img.shields.io/static/v1?label=Dev&message=douglasabnovato&color=7159c1&style=for-the-badge&logo=ghost"/></a>👋🏽
-
-## Estado
-
-Critérios, testes e medições: [documentacao/MVP.md](documentacao/MVP.md). O que falta: [issues abertas](https://github.com/douglasabnovato/signature-generator/issues). Ciclos anteriores: [documentacao/HISTORICO.md](documentacao/HISTORICO.md).
