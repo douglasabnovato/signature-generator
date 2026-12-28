@@ -37,3 +37,50 @@ No ar em https://douglasabnovato.github.io/signature-generator/ (HTTP 200 em 09/
 - [documentacao/MVP.md](MVP.md): critérios, evidências e medições.
 - [documentacao/PLANO-DE-ACAO.md](PLANO-DE-ACAO.md): seção "Ciclo de 16/11/2026", com pesquisa, produto e engenharia.
 - [documentacao/DEPLOY.md](DEPLOY.md): publicação no GitHub Pages (pela branch `gh-pages`) e o histórico do 403 de 16/11/2026.
+
+## Proposta da v5.0 (saiu do README em 28/12/2026)
+
+Texto da proposta, sem mudança, fora o nível dos títulos. Três pontos não correspondem ao app: não há campo para Twitter/X, as tags de especialidade são fixas no código, e o app não impede de copiar quando um link opcional é inválido, só o deixa de fora.
+
+### Proposta de Funcionalidades e Arquitetura: Digital Identity Suite v5.0
+
+#### 🎯 1. Visão Geral da Funcionalidade Core
+A aplicação permite que profissionais criem assinaturas de e-mail limpas, crachás digitais de identificação e cartões de visita móveis interativos em tempo real, oferecendo preenchimento guiado e uma galeria exclusiva de 9 variações de design.
+
+
+#### 🚀 2. Funcionalidades Principais (Features)
+
+##### A. Painel de Dados do Usuário (Formulário Inteligente)
+* **Informações Básicas:** Nome completo, cargo/função, empresa/departamento.
+* **Contatos:** E-mail principal, telefone/celular, site da empresa.
+* **Redes Sociais Dinâmicas:** Links integrados com ícones automáticos em vetor SVG (LinkedIn, GitHub, Instagram, WhatsApp, YouTube e Twitter/X).
+* **Avatar e Personalização:** Inclusão de foto de perfil (via link ou base64) com opção de ativar/desativar o modo com foto.
+* **Atributos Específicos:** Suporte a ID de crachá, data de expiração, departamento e tags de especialidades profissionais dinâmicas.
+
+##### B. O Ecossistema de 9 Templates Visuais
+* **Seletor de Produto Master:** Alternância dinâmica em tempo real entre *Assinatura de E-mail*, *Crachá Digital* e *Cartão de Visita Digital*.
+* **Galeria de 9 Designs Exclusivos:** 
+  * *Assinaturas:* Classic (divisor vertical), Modern (card destaque) e Minimalist (barra lateral).
+  * *Crachás:* Tech Cyber, Corporate Clean e Creative Neon.
+  * *Cartões Mobile:* Mobile App, Horizontal Banner e Sleek Dark.
+
+##### C. Engine de Pré-visualização Avançada (Live Preview)
+* **Split-Screen Responsivo:** Atualização instantânea à medida que o usuário interage com os campos.
+* **Alternância de Fundo (Dark / Light Preview):** Botões dedicados para testar o contraste e a legibilidade da identidade visual sob diferentes temas de fundo.
+
+##### D. Ações Contextuais e Exportação Otimizada
+* **Cópia em HTML Formatado:** Injeção limpa na área de transferência para uso imediato em clientes de e-mail.
+* **Exportação Direta em Imagem PNG (Alta Qualidade):** Conversão automatizada via processamento gráfico do DOM (`html-to-image`), permitindo baixar o card estilizado para compartilhamento rápido no WhatsApp, redes sociais ou portfólios.
+
+
+#### 📐 Requisitos Técnicos e de Arquitetura
+
+##### Requisitos Funcionais (RF)
+* **RF01:** O sistema deve validar os campos de e-mail e URLs de redes sociais antes de gerar o código final.
+* **RF02:** O layout gerado para e-mails deve utilizar tabelas HTML (`<table>`) aninhadas e estilos *inline* para compatibilidade irrestrita com webmails restritos.
+* **RF03:** Arquitetura componentizada em React moderno com TypeScript estrito, garantindo segurança de tipos na gestão do estado global da suíte.
+
+##### Requisitos Não Funcionais (RNF)
+* **RNF01 (Performance):** Renderização da pré-visualização em tempo real sem latência perceptível.
+* **RNF02 (Compatibilidade Visual):** Ícones renderizados por meio de vetores SVG inline, blindando a aplicação contra bloqueios de políticas de CORS em exportações gráficas.
+* **RNF03 (Stack Moderna):** Integração com Material-UI (v7) e bibliotecas de manipulação de imagem de alta performance.
