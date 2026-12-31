@@ -46,10 +46,17 @@ export function waLink(number: string): string {
   return d.length >= 10 ? `https://wa.me/${d}` : "";
 }
 
+/* Iniciais das duas primeiras palavras que têm letra ou número, com o acento junto da letra.
+   Emoji e pontuação ficam de fora: cortado ao meio, o emoji fazia o encodeURIComponent falhar e a página sumir */
+export function nameInitials(name: string): string {
+  const letras = String(name || "").split(/\s+/).map((p) => p.match(/[\p{L}\p{N}]\p{M}*/u)?.[0] ?? "").filter(Boolean);
+  return letras.slice(0, 2).join("").toUpperCase() || "?";
+}
+
 /* Avatar SVG com as iniciais (substitui a foto de uma pessoa real usada como padrão) */
 export function initialsAvatar(name: string): string {
-  const initials = String(name || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "?";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#1e3a8a"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="48" fill="#ffffff">${initials.replace(/[<&>]/g, "")}</text></svg>`;
+  const initials = nameInitials(name);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#1e3a8a"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="48" fill="#ffffff">${initials}</text></svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
