@@ -1,4 +1,5 @@
 /* axe nos 9 modelos (3 assinaturas, 3 crachás e 3 cartões), com dados reais, nos dois fundos da prévia (#114) */
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -119,6 +120,65 @@ for (const [produto, modelos] of MODELOS) {
       await expect(page.locator(".preview")).toHaveClass(/preview-light/);
       await semViolacoes(page, `${modelo}, fundo claro`);
     }
+  });
+}
+/* Um emoji no nome apagava a página inteira. Nos outros textos ele já passava: o teste guarda os três lugares */
+const TEXTOS: [string, string, string][] = [
+  ["emoji simples", "Ana 🌸", "Designer 🎨"],
+  ["emoji composto", "👩🏽‍💻 Ana Souza", "Dev 👩🏽‍💻 na Café & Cia 🇧🇷"],
+  ["acento", "Érica Ávila", "Direção · Ação Já"],
+];
+for (const [produto, modelos] of MODELOS) {
+  test(`emoji e acento na prévia, na cópia e no PNG: ${produto}`, async ({ page, context }) => {
+    const erros: string[] = [];
+    page.on("pageerror", (e) => erros.push(e.message));
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/");
+    await page.getByLabel(/Site Oficial/).fill("empresa.example.com");
+    await page.getByLabel(/Telefone de Contato/).fill("11 90000-0000");
+    if (produto !== MODELOS[0][0]) await escolher(page, /Produto de Identidade Digital/, produto);
+    for (const modelo of modelos) {
+      await escolher(page, /Estilo do Design/, modelo);
+      for (const [caso, nome, cargo] of TEXTOS) {
+        const rotulo = `${modelo}, ${caso}`;
+        await page.getByLabel(/Nome Completo/).fill(nome);
+        await page.getByLabel(/Cargo e Setor/).fill(cargo);
+        const assinatura = page.locator(".preview .signature");
+        await expect(assinatura, rotulo).toContainText(nome);
+        await expect(assinatura, rotulo).toContainText(cargo);
+        const carregadas = await assinatura.locator("img").evaluateAll((is) => (is as HTMLImageElement[]).filter((i) => i.src.startsWith("data:image/svg")).every((i) => i.complete && i.naturalWidth > 0));
+        expect(carregadas, `${rotulo}: iniciais desenhadas`).toBe(true);
+
+        await page.getByRole("button", { name: /^Copiar/ }).click();
+        await expect(page.getByText(/Assinatura copiada/)).toBeVisible();
+        const copiado = await page.evaluate(async () => {
+          const [item] = await navigator.clipboard.read();
+          const html = await (await item.getType("text/html")).text();
+          return new DOMParser().parseFromString(html, "text/html").body.textContent;
+        });
+        expect(copiado, `${rotulo}: HTML copiado`).toContain(nome);
+        expect(copiado, `${rotulo}: HTML copiado`).toContain(cargo);
+
+        const [arquivo] = await Promise.all([
+          page.waitForEvent("download"),
+          page.getByRole("button", { name: "Baixar como imagem (PNG)" }).click(),
+        ]);
+        const png = readFileSync(await arquivo.path());
+        expect(png.subarray(1, 4).toString(), `${rotulo}: PNG`).toBe("PNG");
+        // Imagem em branco tem uma cor só; a assinatura desenhada tem dezenas
+        const cores = await page.evaluate(async (base64) => {
+          const img = new Image();
+          img.src = `data:image/png;base64,${base64}`;
+          await img.decode();
+          const tela = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
+          const desenho = tela.getContext("2d")!;
+          desenho.drawImage(img, 0, 0);
+          return new Set(new Uint32Array(desenho.getImageData(0, 0, img.width, img.height).data.buffer)).size;
+        }, png.toString("base64"));
+        expect(cores, `${rotulo}: PNG desenhado`).toBeGreaterThan(20);
+      }
+    }
+    expect(erros).toEqual([]);
   });
 }
 /* Fim de e2e/modelos.pw.ts */

@@ -4,7 +4,7 @@ import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toPng } from "html-to-image";
 import App, { EXAMPLE, initialState } from "../App";
-import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, initialsAvatar, mailtoLink, photoWarning, safeImage, safeUrl, telLink, waLink } from "../utils/signatureHelpers";
+import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, initialsAvatar, mailtoLink, nameInitials, photoWarning, safeImage, safeUrl, telLink, waLink } from "../utils/signatureHelpers";
 
 /* O html-to-image não desenha no jsdom: o teste controla o resultado do toPng (o vi.mock é içado para o topo) */
 vi.mock("html-to-image", () => ({ toPng: vi.fn() }));
@@ -31,6 +31,19 @@ describe("regras", () => {
     expect(waLink("+55 (11) 90000-0000")).toBe("https://wa.me/5511900000000");
     expect(waLink("123")).toBe("");
     expect(decodeURIComponent(initialsAvatar("Ada Lovelace"))).toContain(">AL<");
+  });
+  it("iniciais: emoji simples ou composto fica de fora, e o acento fica com a letra", () => {
+    const casos: [string, string][] = [
+      ["Ada Lovelace", "AL"], ["Ada", "A"], ["ada maria lovelace", "AM"], ["", "?"], ["   ", "?"],
+      ["Ana 🌸", "A"], ["🌸 Ana", "A"], ["🌸 Ana Souza", "AS"], ["🌸Ana Souza", "AS"], ["🌸", "?"],
+      ["Ana 👩🏽‍💻", "A"], ["👩🏽‍💻 Ana Souza", "AS"], ["🇧🇷 Ana", "A"],
+      ["Érica Ávila", "ÉÁ"], ["érica ávila".normalize("NFD"), "ÉÁ".normalize("NFD")],
+      ["(Ana) <Souza>", "AS"], ["3M Brasil", "3B"], ["李 小龙", "李小"],
+    ];
+    for (const [nome, iniciais] of casos) {
+      expect(nameInitials(nome), nome).toBe(iniciais);
+      expect(decodeURIComponent(initialsAvatar(nome)), nome).toContain(`>${iniciais}</text>`);
+    }
   });
   it("mailto, tel e aviso da foto", () => {
     expect(mailtoLink(" ada@empresa.com.br ")).toBe("mailto:ada@empresa.com.br");
