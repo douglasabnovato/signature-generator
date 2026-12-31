@@ -55,52 +55,37 @@ SIGNATURE-GENERATOR/
 └── vite.config.ts
 ```
 
-# Proposta de Funcionalidades e Arquitetura: Digital Identity Suite v5.0
+### 🎯 O que resolve
 
-## 🎯 1. Visão Geral da Funcionalidade Core
-A aplicação permite que profissionais criem assinaturas de e-mail limpas, crachás digitais de identificação e cartões de visita móveis interativos em tempo real, oferecendo preenchimento guiado e uma galeria exclusiva de 9 variações de design.
+Montar uma assinatura de e-mail, um crachá ou um cartão digital sem saber HTML nem design: a pessoa preenche o formulário, vê o resultado na hora e copia ou baixa.
 
----
+### 🚀 O que o app faz
 
-## 🚀 2. Funcionalidades Principais (Features)
+- **3 produtos, 9 modelos:** assinatura de e-mail (Clássico, Moderno, Minimalista), crachá (Tech Cyber, Corporate Clean, Creative Neon) e cartão digital (Mobile App, Banner Horizontal, Sleek Dark).
+- **Campos:** nome, cargo, site e telefone são obrigatórios. E-mail, foto, número do WhatsApp e links de LinkedIn, GitHub, Instagram e YouTube são opcionais. O crachá tem ainda código, validade e departamento.
+- **Prévia ao vivo**, com fundo escuro ou claro. Antes de preencher, aparece um exemplo que não pode ser copiado.
+- **Copiar:** leva o HTML e o texto para a área de transferência, e avisa se a assinatura passa de 10.000 caracteres, o limite do Gmail.
+- **Baixar:** gera um PNG com o dobro da resolução.
+- **Links seguros:** só entram endereços `http` ou `https` com domínio completo. Os outros ficam fora da assinatura.
 
-### A. Painel de Dados do Usuário (Formulário Inteligente)
-* **Informações Básicas:** Nome completo, cargo/função, empresa/departamento.
-* **Contatos:** E-mail principal, telefone/celular, site da empresa.
-* **Redes Sociais Dinâmicas:** Links integrados com ícones automáticos em vetor SVG (LinkedIn, GitHub, Instagram, WhatsApp, YouTube e Twitter/X).
-* **Avatar e Personalização:** Inclusão de foto de perfil (via link ou base64) com opção de ativar/desativar o modo com foto.
-* **Atributos Específicos:** Suporte a ID de crachá, data de expiração, departamento e tags de especialidades profissionais dinâmicas.
+O que ainda não há: os dados não ficam salvos ao fechar a página ([#105](https://github.com/douglasabnovato/signature-generator/issues/105)), e as especialidades do cartão Mobile App são fixas no código, sem campo na tela.
 
-### B. O Ecossistema de 9 Templates Visuais
-* **Seletor de Produto Master:** Alternância dinâmica em tempo real entre *Assinatura de E-mail*, *Crachá Digital* e *Cartão de Visita Digital*.
-* **Galeria de 9 Designs Exclusivos:** 
-  * *Assinaturas:* Classic (divisor vertical), Modern (card destaque) e Minimalist (barra lateral).
-  * *Crachás:* Tech Cyber, Corporate Clean e Creative Neon.
-  * *Cartões Mobile:* Mobile App, Horizontal Banner e Sleek Dark.
+### 📐 Arquitetura em resumo
 
-### C. Engine de Pré-visualização Avançada (Live Preview)
-* **Split-Screen Responsivo:** Atualização instantânea à medida que o usuário interage com os campos.
-* **Alternância de Fundo (Dark / Light Preview):** Botões dedicados para testar o contraste e a legibilidade da identidade visual sob diferentes temas de fundo.
+Tudo roda no navegador, sem servidor nem banco.
 
-### D. Ações Contextuais e Exportação Otimizada
-* **Cópia em HTML Formatado:** Injeção limpa na área de transferência para uso imediato em clientes de e-mail.
-* **Exportação Direta em Imagem PNG (Alta Qualidade):** Conversão automatizada via processamento gráfico do DOM (`html-to-image`), permitindo baixar o card estilizado para compartilhamento rápido no WhatsApp, redes sociais ou portfólios.
+```text
+main.tsx ── App.tsx (formulário, prévia, copiar e PNG)
+               ├── components/Signature.tsx ── os 9 modelos, com estilo inline
+               ├── utils/signatureHelpers.ts ── progresso, links seguros, avatar por iniciais
+               └── utils/metrics.ts ── eventos de uso
+```
+
+O estilo é inline e as assinaturas usam `<table>` porque clientes de e-mail ignoram CSS externo. Decisões: [documentacao/ARQUITETURA.md](documentacao/ARQUITETURA.md).
 
 ---
 
-## 📐 Requisitos Técnicos e de Arquitetura
-
-### Requisitos Funcionais (RF)
-* **RF01:** O sistema deve validar os campos de e-mail e URLs de redes sociais antes de gerar o código final.
-* **RF02:** O layout gerado para e-mails deve utilizar tabelas HTML (`<table>`) aninhadas e estilos *inline* para compatibilidade irrestrita com webmails restritos.
-* **RF03:** Arquitetura componentizada em React moderno com TypeScript estrito, garantindo segurança de tipos na gestão do estado global da suíte.
-
-### Requisitos Não Funcionais (RNF)
-* **RNF01 (Performance):** Renderização da pré-visualização em tempo real sem latência perceptível.
-* **RNF02 (Compatibilidade Visual):** Ícones renderizados por meio de vetores SVG inline, blindando a aplicação contra bloqueios de políticas de CORS em exportações gráficas.
-* **RNF03 (Stack Moderna):** Integração com Material-UI (v7) e bibliotecas de manipulação de imagem de alta performance.
-
----
+### 🕓 Versões
 
 #### Web - v5.1 (revisão de qualidade)
 - [x] Voltou a compilar: a foto padrão (`src/assets/steve-jobs.jpg`) não estava no repositório; agora o avatar é gerado com as iniciais
