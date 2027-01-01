@@ -4,7 +4,7 @@
 
 <p align="center">
     <img alt="App no computador, a 1366 px: barra Digital Identity Suite — Gerador Profissional; à esquerda, o formulário com produto Assinatura de E-mail, estilo Clássico e os campos preenchidos com dados de exemplo (Ada Lovelace, Engenheira de Software); à direita, a prévia da assinatura no fundo escuro, o tamanho do HTML copiado e os botões Copiar assinatura e Baixar como imagem (PNG)" src="./.github/tela-atual-1366.jpg" width="640" />
-    <img alt="App no celular, a 375 px: fim do formulário com o botão Limpar campos e, abaixo, a prévia da assinatura de Ada Lovelace no fundo escuro, com os botões Copiar assinatura e Baixar como imagem (PNG) um embaixo do outro" src="./.github/tela-atual-375.jpg" width="200" />
+    <img alt="App no celular, a 375 px: fim do formulário com a caixa Lembrar neste navegador desmarcada e o botão Limpar campos e, abaixo, a prévia da assinatura de Ada Lovelace no fundo escuro, com os botões Copiar assinatura e Baixar como imagem (PNG) um embaixo do outro" src="./.github/tela-atual-375.jpg" width="200" />
 </p>
 
 <p align="center"><em>Capturas de 01/01/2027, da versão deste README rodando no computador, com dados de exemplo. Para refazer as capturas: <code>node scripts/capturas.mjs</code>.</em></p>
@@ -67,7 +67,7 @@ Montar uma assinatura de e-mail, um crachá ou um cartão digital sem saber HTML
 - **Copiar:** leva o HTML e o texto para a área de transferência, e avisa se a assinatura passa de 10.000 caracteres, o limite do Gmail.
 - **Baixar:** gera um PNG com o dobro da resolução.
 - **Links seguros:** só entram endereços `http` ou `https` com domínio completo. Os outros ficam fora da assinatura.
-- **Dados guardados no navegador:** o formulário volta preenchido ao recarregar. Fica só no `localStorage` deste navegador, e "Limpar campos" apaga ([#105](https://github.com/douglasabnovato/signature-generator/issues/105)).
+- **Dados guardados no navegador:** o formulário volta preenchido ao recarregar e fica só na aba aberta (`sessionStorage`); reabrir a aba fechada pode trazê-lo de volta. Com "Lembrar neste navegador" marcada, fica no `localStorage` até a pessoa desmarcar ou usar "Limpar campos", sem prazo; outros projetos publicados no mesmo endereço `github.io` também conseguem ler o `localStorage` ([#105](https://github.com/douglasabnovato/signature-generator/issues/105), [#156](https://github.com/douglasabnovato/signature-generator/issues/156)).
 
 O que ainda não há: as especialidades do cartão Mobile App são fixas no código, sem campo na tela.
 
@@ -79,7 +79,7 @@ Tudo roda no navegador, sem servidor nem banco.
 main.tsx ── App.tsx (formulário, prévia, copiar e PNG)
                ├── components/Signature.tsx ── os 9 modelos, com estilo inline
                ├── utils/signatureHelpers.ts ── progresso, links seguros, avatar por iniciais
-               ├── utils/formularioSalvo.ts ── guarda e lê o formulário no localStorage
+               ├── utils/formularioSalvo.ts ── guarda e lê o formulário no navegador
                └── utils/metrics.ts ── eventos de uso
 ```
 
