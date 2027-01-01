@@ -146,6 +146,45 @@ test("recarregar mantém o formulário, e Limpar campos apaga o que foi guardado
   expect(pedidos.filter((p) => /Lovelace|90000-0000|POST/.test(p))).toEqual([]);
 });
 
+/* Só com o teclado, a 320 px: limpar, chegar ao Desfazer no próximo Tab e ter tudo de volta, também a caixa (#155) */
+test("Desfazer o Limpar campos, só com o teclado (#155)", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.goto("/");
+  await preencher(page);
+  const caixa = page.getByRole("checkbox", { name: "Lembrar neste navegador" });
+  const limpar = page.getByRole("button", { name: "Limpar campos" });
+  const desfazer = page.getByRole("button", { name: "Desfazer" });
+  await caixa.check();
+  await page.keyboard.press("Tab");
+  await expect(limpar).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("alert")).toContainText("Campos limpos.");
+  await expect(page.getByLabel(/Nome Completo/)).toHaveValue("");
+  await expect(limpar).toBeFocused();
+  expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+  await page.keyboard.press("Tab");
+  await expect(desfazer).toBeFocused();
+  /* O aviso entra crescendo: espera o tamanho final */
+  await expect.poll(async () => (await desfazer.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  /* O anel azul da página some no verde do aviso: aqui ele é branco */
+  await expect(desfazer).toHaveCSS("outline-color", "rgb(255, 255, 255)");
+  await semViolacoes(page);
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel(/Nome Completo/)).toHaveValue("Ada Lovelace");
+  await expect(caixa).toBeChecked();
+  await expect(limpar).toBeFocused();
+  await expect(desfazer).toHaveCount(0);
+  expect(await page.evaluate(() => Object.values(localStorage).join())).toContain("Ada Lovelace");
+
+  /* Sem desfazer, com o relógio de verdade: o aviso some, e nada volta ao recarregar */
+  await page.keyboard.press("Enter");
+  await expect(desfazer).toBeVisible();
+  await expect(desfazer).toHaveCount(0, { timeout: 12_000 });
+  expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+  await page.reload();
+  await expect(page.getByLabel(/Nome Completo/)).toHaveValue("");
+});
+
 /* axe com as regras WCAG 2.x A e AA. O app não tem tema escuro próprio: o botão "Escuro" muda só o fundo da prévia */
 async function semViolacoes(page: Page) {
   // Sem transição e sem o mouse em cima: no CI o axe pegou a cor de um botão no meio da animação do MUI
