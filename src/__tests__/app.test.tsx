@@ -1,6 +1,6 @@
 /* Testes: URLs seguras, progresso, prévia, troca de produto, cópia e PNG com sucesso e falha, limite do Gmail */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, cleanup, fireEvent } from "@testing-library/react";
+import { act, render, screen, cleanup, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toPng } from "html-to-image";
 import App, { EXAMPLE, initialState } from "../App";
@@ -300,6 +300,98 @@ describe("formulário guardado no navegador (#105, #156)", () => {
     expect(screen.getByText("Exemplo com dados inventados")).toBeTruthy();
   });
 
+  /* Desfazer o "Limpar campos" (#155) */
+  const limpar = () => fireEvent.click(screen.getByRole("button", { name: "Limpar campos" }));
+  const botaoDesfazer = () => screen.queryByRole("button", { name: "Desfazer" });
+  const passar = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+
+  it.each([["sem a caixa", false], ["com a caixa", true]])("Desfazer devolve os campos, o modelo, a foto e os avisos, e volta a guardar, %s (#155)", async (_, marcar) => {
+    const lugar = () => (marcar ? localStorage : sessionStorage).getItem(CHAVE);
+    localStorage.setItem(CHAVE, JSON.stringify({ fullName: "Ada Lovelace", email: "ada@", productType: "digital-badge", template: "creative", withPhoto: true, photo: "https://empresa.example.com/f.png" }));
+    render(<App />);
+    if (!marcar) fireEvent.click(caixa());
+    const antes = lugar();
+    expect(antes).toContain("Ada Lovelace");
+    limpar();
+    expect(screen.getByRole("alert").textContent).toBe("Campos limpos.Desfazer");
+    expect([localStorage.length + sessionStorage.length, valor(/Nome Completo/), caixa().checked]).toEqual([0, "", false]);
+    botaoDesfazer()!.focus();
+    fireEvent.click(botaoDesfazer()!);
+    expect([valor(/Nome Completo/), valor(/Link da Foto/), caixa().checked]).toEqual(["Ada Lovelace", "https://empresa.example.com/f.png", marcar]);
+    expect(screen.getByText("Creative Neon (Estilo Moderno)")).toBeTruthy();
+    expect(screen.getByText(/Use o formato nome@empresa/)).toBeTruthy();
+    expect(lugar()).toBe(antes);
+    expect((marcar ? sessionStorage : localStorage).length).toBe(0);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Limpar campos" }));
+  });
+
+  describe("o aviso de Desfazer", () => {
+    beforeEach(() => {
+      sessionStorage.setItem(CHAVE, JSON.stringify({ fullName: "Ada Lovelace" }));
+      vi.useFakeTimers();
+      render(<App />);
+      limpar();
+    });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it("some em 8 segundos, sem deixar nada guardado, mesmo ao trocar de janela", () => {
+      passar(7000);
+      expect(botaoDesfazer()).toBeTruthy();
+      fireEvent.blur(window);
+      passar(1000);
+      passar(1000);
+      expect(botaoDesfazer()).toBeNull();
+      expect([localStorage.length + sessionStorage.length, valor(/Nome Completo/)]).toEqual([0, ""]);
+    });
+
+    it("espera com o foco ou o mouse nele, e conta de novo quando os dois saem", () => {
+      const aviso = screen.getByRole("alert");
+      fireEvent.mouseEnter(aviso.parentElement!);
+      passar(20000);
+      act(() => botaoDesfazer()!.focus());
+      fireEvent.mouseLeave(aviso.parentElement!);
+      passar(20000);
+      expect(botaoDesfazer(), "o mouse saiu, o foco ficou").toBeTruthy();
+      act(() => botaoDesfazer()!.blur());
+      passar(7000);
+      expect(botaoDesfazer()).toBeTruthy();
+      passar(1000);
+      passar(1000);
+      expect(botaoDesfazer()).toBeNull();
+    });
+
+    it("Esc fecha, e o foco volta ao Limpar campos", () => {
+      act(() => botaoDesfazer()!.focus());
+      fireEvent.keyDown(botaoDesfazer()!, { key: "Escape" });
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Limpar campos" }));
+      passar(1000);
+      expect(botaoDesfazer()).toBeNull();
+    });
+
+    it("digitar de novo fecha o aviso, para o Desfazer não apagar o que é novo", () => {
+      fireEvent.change(screen.getByLabelText(/Nome Completo/), { target: { value: "Grace" } });
+      passar(1000);
+      expect(botaoDesfazer()).toBeNull();
+      expect(valor(/Nome Completo/)).toBe("Grace");
+    });
+
+    it("limpar outra vez, com tudo vazio, não troca a cópia", () => {
+      expect(screen.getByRole("button", { name: "Limpar campos" }).getAttribute("aria-disabled")).toBe("true");
+      limpar();
+      fireEvent.click(botaoDesfazer()!);
+      expect(valor(/Nome Completo/)).toBe("Ada Lovelace");
+    });
+  });
+
+  it("apagado em outra aba, o Desfazer devolve os campos, mas não volta a lembrar (#155)", () => {
+    localStorage.setItem(CHAVE, JSON.stringify({ fullName: "Ada Lovelace" }));
+    render(<App />);
+    limpar();
+    fireEvent(window, new StorageEvent("storage", { key: CHAVE, newValue: null, storageArea: localStorage }));
+    fireEvent.click(botaoDesfazer()!);
+    expect([valor(/Nome Completo/), caixa().checked, localStorage.length]).toEqual(["Ada Lovelace", false, 0]);
+  });
+
   it("um endereço errado volta com o aviso, sem esperar a pessoa passar pelo campo", async () => {
     render(<App />);
     await userEvent.type(screen.getByLabelText(/E-mail profissional/), "ada@");
@@ -326,7 +418,7 @@ describe("formulário guardado no navegador (#105, #156)", () => {
     await fillRequired();
     expect(localStorage.getItem(CHAVE), "a versão antiga não fica para voltar depois").toBeNull();
     expect(screen.getByRole("region", { name: "Pré-visualização" }).textContent).toContain("Ada Lovelace");
-    expect(screen.getByText(/não deixou guardar os dados/)).toBeTruthy();
+    expect(screen.getByRole("status").textContent, "anunciado ao leitor de tela (#155)").toMatch(/não deixou guardar os dados/);
     expect(screen.queryByText(GUARDADO)).toBeNull();
     expect(caixa().disabled, "marcada, ainda dá para desmarcar").toBe(false);
   });

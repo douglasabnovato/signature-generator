@@ -67,7 +67,7 @@ Montar uma assinatura de e-mail, um crachá ou um cartão digital sem saber HTML
 - **Copiar:** leva o HTML e o texto para a área de transferência, e avisa se a assinatura passa de 10.000 caracteres, o limite do Gmail.
 - **Baixar:** gera um PNG com o dobro da resolução.
 - **Links seguros:** só entram endereços `http` ou `https` com domínio completo. Os outros ficam fora da assinatura.
-- **Dados guardados no navegador:** o formulário volta preenchido ao recarregar e fica só na aba aberta (`sessionStorage`); reabrir a aba fechada pode trazê-lo de volta. Com "Lembrar neste navegador" marcada, fica no `localStorage` até a pessoa desmarcar ou usar "Limpar campos", sem prazo; outros projetos publicados no mesmo endereço `github.io` também conseguem ler o `localStorage` ([#105](https://github.com/douglasabnovato/signature-generator/issues/105), [#156](https://github.com/douglasabnovato/signature-generator/issues/156)).
+- **Dados guardados no navegador:** o formulário volta preenchido ao recarregar e fica só na aba aberta (`sessionStorage`); reabrir a aba fechada pode trazê-lo de volta. Com "Lembrar neste navegador" marcada, fica no `localStorage` até a pessoa desmarcar ou usar "Limpar campos", sem prazo; depois de limpar, "Desfazer" fica na tela por 8 segundos ([#155](https://github.com/douglasabnovato/signature-generator/issues/155)); outros projetos publicados no mesmo endereço `github.io` também conseguem ler o `localStorage` ([#105](https://github.com/douglasabnovato/signature-generator/issues/105), [#156](https://github.com/douglasabnovato/signature-generator/issues/156)).
 
 O que ainda não há: as especialidades do cartão Mobile App são fixas no código, sem campo na tela.
 

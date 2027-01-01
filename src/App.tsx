@@ -106,6 +106,9 @@ const EXEMPLO_LINK: Partial<Record<keyof SignatureData, string>> = {
   youtubeUrl: "youtube.com/@canal",
 };
 
+/* Tempo do "Desfazer" na tela. Ele para com o foco ou o mouse no aviso, e recomeça inteiro depois (#155) */
+const TEMPO_DESFAZER = 8000;
+
 function App() {
   const [state, setState] = useState<SignatureData>(() => lerFormulario(initialState, TEMPLATES));
   /* A cada mudança, o navegador guarda o formulário: nesta aba ou, com a caixa marcada, até a pessoa apagar (#105, #156) */
@@ -119,6 +122,7 @@ function App() {
       if ((e.key !== CHAVE && e.key !== null) || e.newValue !== null || !doLocalStorage(e)) return;
       apagarGuardado(["localStorage"]);
       setLembrar(false);
+      setCopia((c) => c && { ...c, lembrar: false });
     };
     window.addEventListener("storage", aoMudar);
     return () => window.removeEventListener("storage", aoMudar);
@@ -126,13 +130,40 @@ function App() {
   const handleLembrar = (marcada: boolean) => {
     if (!marcada) apagarGuardado(["localStorage"]);
     setLembrar(marcada);
+    setCopia(null);
   };
   /* Volta tudo ao início, também a caixa: em computador compartilhado, a escolha de uma pessoa não passa para a próxima */
   const limpar = () => {
+    if (pristine) return;
+    setCopia({ state: { ...state, copied: false }, lembrar, tocado });
+    setToast((t) => ({ ...t, open: false }));
     apagarGuardado();
     setState(initialState);
     setLembrar(false);
     setTocado({});
+  };
+  /* O que o "Limpar campos" tirou, só na memória desta página: some com o aviso, ao editar ou ao recarregar (#155) */
+  const [copia, setCopia] = useState<{ state: SignatureData; lembrar: boolean; tocado: Record<string, boolean> } | null>(null);
+  const limparRef = useRef<HTMLButtonElement>(null);
+  const desfazerRef = useRef<HTMLButtonElement>(null);
+  /* O aviso some com o foco dentro: ele volta ao "Limpar campos", de onde a pessoa veio */
+  const fecharDesfazer = () => {
+    if (document.activeElement === desfazerRef.current) limparRef.current?.focus();
+    setCopia(null);
+  };
+  /* O MUI conta de novo quando só um dos dois sai: com o foco ainda no aviso, ou o mouse em cima, ele fica. Fora da janela, não há foco */
+  const aoFechar = (motivo: string) => {
+    const aviso = desfazerRef.current?.closest(".MuiSnackbar-root");
+    const emUso = aviso?.matches(":hover") || (document.hasFocus() && aviso?.contains(document.activeElement));
+    if (motivo === "clickaway" || (motivo === "timeout" && emUso)) return;
+    fecharDesfazer();
+  };
+  const desfazer = () => {
+    if (!copia) return;
+    setState(copia.state);
+    setLembrar(copia.lembrar);
+    setTocado(copia.tocado);
+    fecharDesfazer();
   };
   const [toast, setToast] = useState<{ open: boolean; message: string; severity: "success" | "error" }>({ open: false, message: "", severity: "success" });
   const [dark, setDark] = useState(true);
@@ -151,6 +182,7 @@ function App() {
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, type, checked, value } = event.target;
     const key = name as keyof SignatureData;
+    setCopia(null);
     setState((prev) => {
       const next = { ...prev, [key]: type === "checkbox" ? checked : value, copied: false } as SignatureData;
       if (key === "productType") next.template = TEMPLATES[value as ProductType][0][0] as SignatureData["template"];
@@ -257,14 +289,17 @@ function App() {
               )}
               <FormControlLabel sx={{ display: "flex", width: "fit-content", minHeight: 44, ml: "-6px", mr: 0 }} label="Lembrar neste navegador"
                 control={<Checkbox checked={lembrar} disabled={!guardado && !lembrar} sx={{ p: 0.75, mr: 1 }} onChange={(e) => handleLembrar(e.target.checked)} slotProps={{ input: { "aria-describedby": "regra-guardar" } }} />} />
-              <Typography id="regra-guardar" variant="caption" component="p" sx={{ mt: 0.5, color: "#475569" }}>
+              {/* role="status": o leitor de tela também ouve quando o navegador para de guardar (#155) */}
+              <Typography id="regra-guardar" role="status" variant="caption" component="p" sx={{ mt: 0.5, color: "#475569" }}>
                 {!guardado
                   ? "Este navegador não deixou guardar os dados: eles somem ao fechar ou recarregar a página."
                   : lembrar
                     ? "Os dados ficam guardados neste navegador, e quem usar este computador pode vê-los. Desmarque a caixa ou limpe os campos para apagá-los."
                     : "Os dados ficam só nesta aba. Em computador compartilhado, use Limpar campos ao terminar."}
               </Typography>
-              <Button disabled={pristine} onClick={limpar} color="secondary" sx={{ mt: 1 }}>Limpar campos</Button>
+              {/* aria-disabled, e não disabled: depois de limpar, o foco fica aqui, e o próximo Tab chega ao "Desfazer" */}
+              <Button ref={limparRef} aria-disabled={pristine} disableRipple={pristine} onClick={limpar} color="secondary"
+                sx={{ mt: 1, minHeight: 44, "&[aria-disabled=true]": { color: "text.disabled", cursor: "default", bgcolor: "transparent" } }}>Limpar campos</Button>
             </Box>
           </Paper>
         </Grid>
@@ -324,6 +359,13 @@ function App() {
         </Grid>
       </Grid>
 
+      {/* Trocar de janela não para o tempo: em computador compartilhado, a cópia não espera pela próxima pessoa */}
+      <Snackbar open={copia !== null} autoHideDuration={TEMPO_DESFAZER} resumeHideDuration={TEMPO_DESFAZER} disableWindowBlurListener
+        onClose={(_, reason) => aoFechar(reason)} anchorOrigin={{ vertical: "bottom", horizontal: "right" }}>
+        <Alert elevation={6} variant="filled" severity="success" sx={{ alignItems: "center" }}
+          action={<Button ref={desfazerRef} color="inherit" focusRipple={false} onClick={desfazer}
+            sx={{ minHeight: 44, textDecoration: "underline", "&&:focus-visible": { outline: "3px solid #fff", outlineOffset: "-3px" } }}>Desfazer</Button>}>Campos limpos.</Alert>
+      </Snackbar>
       <Snackbar open={toast.open} autoHideDuration={5000} onClose={(_, reason) => reason !== "clickaway" && setToast((t) => ({ ...t, open: false }))}
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}>
         <Alert elevation={6} variant="filled" severity={toast.severity} onClose={() => setToast((t) => ({ ...t, open: false }))}>{toast.message}</Alert>
