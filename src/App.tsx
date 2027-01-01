@@ -1,7 +1,7 @@
 /* Digital Identity Suite: formulário à esquerda e prévia ao vivo à direita, com cópia e download em PNG */
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
-  AppBar, Box, Button, ButtonGroup, Container, FormControlLabel, Grid, MenuItem, Paper, Snackbar, Alert,
+  AppBar, Box, Button, ButtonGroup, Checkbox, Container, FormControlLabel, Grid, MenuItem, Paper, Snackbar, Alert,
   Switch, TextField, Toolbar, Typography,
 } from "@mui/material";
 import { CheckOutlined, ContentCopyOutlined, DownloadOutlined, Brightness4Outlined, Brightness7Outlined } from "@mui/icons-material";
@@ -10,7 +10,7 @@ import Signature from "./components/Signature";
 import CircularProgressWithLabel from "./components/CircularProgressWithLabel";
 import { SignatureData, ProductType } from "./types/signature";
 import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, hasRequiredData, linkWarning, mailtoLink, photoWarning, safeImage, waWarning } from "./utils/signatureHelpers";
-import { guardarFormulario, lerFormulario } from "./utils/formularioSalvo";
+import { CHAVE, apagarGuardado, doLocalStorage, guardarFormulario, lembrando, lerFormulario } from "./utils/formularioSalvo";
 import "./App.css";
 import { trackEvent } from "./utils/metrics";
 
@@ -108,9 +108,32 @@ const EXEMPLO_LINK: Partial<Record<keyof SignatureData, string>> = {
 
 function App() {
   const [state, setState] = useState<SignatureData>(() => lerFormulario(initialState, TEMPLATES));
-  /* A cada mudança, o navegador guarda o formulário; "Limpar campos" volta ao início e apaga o que foi guardado (#105) */
+  /* A cada mudança, o navegador guarda o formulário: nesta aba ou, com a caixa marcada, até a pessoa apagar (#105, #156) */
+  const [lembrar, setLembrar] = useState(lembrando);
   const [guardado, setGuardado] = useState(true);
-  useEffect(() => setGuardado(guardarFormulario(state, initialState)), [state]);
+  useEffect(() => setGuardado(guardarFormulario(state, initialState, lembrar)), [state, lembrar]);
+  /* Apagado em outra aba: esta também deixa de lembrar. Apaga de novo porque, ao abrir, ela pode ter
+     regravado o que leu bem na hora em que a outra apagava */
+  useEffect(() => {
+    const aoMudar = (e: StorageEvent) => {
+      if ((e.key !== CHAVE && e.key !== null) || e.newValue !== null || !doLocalStorage(e)) return;
+      apagarGuardado(["localStorage"]);
+      setLembrar(false);
+    };
+    window.addEventListener("storage", aoMudar);
+    return () => window.removeEventListener("storage", aoMudar);
+  }, []);
+  const handleLembrar = (marcada: boolean) => {
+    if (!marcada) apagarGuardado(["localStorage"]);
+    setLembrar(marcada);
+  };
+  /* Volta tudo ao início, também a caixa: em computador compartilhado, a escolha de uma pessoa não passa para a próxima */
+  const limpar = () => {
+    apagarGuardado();
+    setState(initialState);
+    setLembrar(false);
+    setTocado({});
+  };
   const [toast, setToast] = useState<{ open: boolean; message: string; severity: "success" | "error" }>({ open: false, message: "", severity: "success" });
   const [dark, setDark] = useState(true);
   /* Campos de que a pessoa já saiu: o aviso de formato só aparece depois disso, para não acusar erro no meio da digitação.
@@ -232,12 +255,16 @@ function App() {
                   error={photoInvalid} helperText={photoInvalid ? "Use um link https:// para uma imagem (ou uma imagem em base64)." : photoHint || " "}
                   slotProps={{ formHelperText: { sx: photoHint ? { color: "#92400e" } : undefined } }} />
               )}
-              <Button disabled={pristine} onClick={() => { setState(initialState); setTocado({}); }} color="secondary" sx={{ mt: 1 }}>Limpar campos</Button>
-              <Typography variant="caption" component="p" sx={{ mt: 1, color: "#475569" }}>
-                {guardado
-                  ? "Os dados ficam guardados só neste navegador. Em computador compartilhado, limpe os campos ao terminar."
-                  : "Este navegador não deixou guardar os dados: eles somem ao fechar ou recarregar a página."}
+              <FormControlLabel sx={{ display: "flex", width: "fit-content", minHeight: 44, ml: "-6px", mr: 0 }} label="Lembrar neste navegador"
+                control={<Checkbox checked={lembrar} disabled={!guardado && !lembrar} sx={{ p: 0.75, mr: 1 }} onChange={(e) => handleLembrar(e.target.checked)} slotProps={{ input: { "aria-describedby": "regra-guardar" } }} />} />
+              <Typography id="regra-guardar" variant="caption" component="p" sx={{ mt: 0.5, color: "#475569" }}>
+                {!guardado
+                  ? "Este navegador não deixou guardar os dados: eles somem ao fechar ou recarregar a página."
+                  : lembrar
+                    ? "Os dados ficam guardados neste navegador, e quem usar este computador pode vê-los. Desmarque a caixa ou limpe os campos para apagá-los."
+                    : "Os dados ficam só nesta aba. Em computador compartilhado, use Limpar campos ao terminar."}
               </Typography>
+              <Button disabled={pristine} onClick={limpar} color="secondary" sx={{ mt: 1 }}>Limpar campos</Button>
             </Box>
           </Paper>
         </Grid>

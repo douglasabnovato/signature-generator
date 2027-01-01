@@ -83,6 +83,48 @@ test("no site publicado, copiar e baixar registram os eventos no GoatCounter do 
     expect(contagens).toContainEqual({ path: nome, title: nome, event: true });
   }
 });
+/* Fechar a aba apaga os dados; com a caixa marcada, só pelo teclado, eles voltam; desmarcar em uma aba apaga também para a outra (#156) */
+test("Lembrar neste navegador: o que fica depois de fechar a aba (#156)", async ({ context }) => {
+  const abrir = async () => { const p = await context.newPage(); await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort()); await p.goto("/"); return p; };
+  const nome = (p: Page) => p.getByLabel(/Nome Completo/);
+  const caixa = (p: Page) => p.getByRole("checkbox", { name: "Lembrar neste navegador" });
+  let aba = await abrir();
+  await preencher(aba);
+  await expect(caixa(aba)).not.toBeChecked();
+  await expect(caixa(aba)).toHaveAccessibleDescription("Os dados ficam só nesta aba. Em computador compartilhado, use Limpar campos ao terminar.");
+  await aba.close();
+
+  aba = await abrir();
+  await expect(nome(aba)).toHaveValue("");
+  await preencher(aba);
+  /* A 320 px, só com o teclado: o anel do foco (3 px, a 2 px da caixa) não cobre o rótulo nem a regra */
+  await aba.setViewportSize({ width: 320, height: 812 });
+  await aba.locator("[name=withPhoto]").focus();
+  await aba.keyboard.press("Tab");
+  await expect(caixa(aba)).toBeFocused();
+  const anel = await caixa(aba).evaluate((el) => { const r = el.parentElement!.getBoundingClientRect(); return { direita: r.right + 5, baixo: r.bottom + 5 }; });
+  expect(anel.direita).toBeLessThanOrEqual((await aba.getByText("Lembrar neste navegador").boundingBox())!.x);
+  expect(anel.baixo).toBeLessThanOrEqual((await aba.locator("#regra-guardar").boundingBox())!.y);
+  await aba.keyboard.press("Space");
+  await expect(caixa(aba)).toBeChecked();
+  expect(await aba.evaluate(() => Object.values(localStorage).join())).toContain("Ada Lovelace");
+  await expect(caixa(aba)).toHaveAccessibleDescription(/quem usar este computador pode vê-los. Desmarque a caixa/);
+  await semViolacoes(aba);
+  await aba.close();
+
+  aba = await abrir();
+  await expect(nome(aba)).toHaveValue("Ada Lovelace");
+  const outra = await abrir();
+  await caixa(aba).uncheck();
+  await expect(caixa(outra)).not.toBeChecked();
+  await nome(outra).fill("Ada L.");
+  expect(await aba.evaluate(() => localStorage.length)).toBe(0);
+  await aba.close();
+  await outra.close();
+  aba = await abrir();
+  await expect(nome(aba)).toHaveValue("");
+});
+
 /* Recarregar não perde os dados, Limpar campos apaga tudo, e nenhum pedido leva o que foi digitado (#105) */
 test("recarregar mantém o formulário, e Limpar campos apaga o que foi guardado", async ({ page }) => {
   const pedidos: string[] = [];
@@ -97,7 +139,7 @@ test("recarregar mantém o formulário, e Limpar campos apaga o que foi guardado
 
   await page.getByRole("button", { name: "Limpar campos" }).click();
   await expect(nome).toHaveValue("");
-  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
   await page.reload();
   await expect(nome).toHaveValue("");
   expect(pedidos.length).toBeGreaterThan(0);

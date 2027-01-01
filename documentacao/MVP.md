@@ -55,7 +55,7 @@
 | 6 | Deploy de volta no Pages (#112) | Feito: run 43888664058, 16/11/2026 |
 | 7 | Aviso do limite do Gmail (#102) e teste da falha do PNG (#103) | Feito, na `master` (PR #118) |
 | 8 | axe nos 9 modelos (#114), celular em 375 px (#115), build antigo do CRA (#113) e LCP de novo (#116) | Feito, na `master` (PR #120, 19/11/2026) |
-| 9 | Salvar os dados do formulário no navegador (#105) | Feito em 01/01/2027: só no `localStorage`, e "Limpar campos" apaga |
+| 9 | Salvar os dados do formulário no navegador (#105) | Feito em 01/01/2027: fica só na aba aberta ou, com a caixa "Lembrar neste navegador", no `localStorage` (#156); "Limpar campos" apaga |
 | 10 | Capturas atuais do app no desktop e no celular no README (#122) | Próximo passo |
 
 ## 3. Fora do MVP

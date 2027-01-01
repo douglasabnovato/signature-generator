@@ -13,6 +13,7 @@ vi.mock("html-to-image", () => ({ toPng: vi.fn() }));
 beforeEach(() => {
   cleanup();
   localStorage.clear();
+  sessionStorage.clear();
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -190,14 +191,18 @@ describe("crachá sem dados inventados (#150)", () => {
   });
 });
 
-describe("formulário guardado no navegador (#105)", () => {
+describe("formulário guardado no navegador (#105, #156)", () => {
   const valor = (rotulo: RegExp) => (screen.getByLabelText(rotulo) as HTMLInputElement).value;
   const recarregar = () => { cleanup(); render(<App />); };
-  const GUARDADO = /guardados só neste navegador/;
+  /* Fechar a aba esvazia o sessionStorage; o localStorage fica */
+  const fecharEAbrir = () => { sessionStorage.clear(); recarregar(); };
+  const caixa = () => screen.getByRole("checkbox", { name: "Lembrar neste navegador" }) as HTMLInputElement;
+  const GUARDADO = /guardados neste navegador, e quem usar este computador pode vê-los/;
+  const DESTA_ABA = /ficam só nesta aba/;
 
   it("volta preenchido, com o modelo escolhido, a foto e a prévia pronta", async () => {
     render(<App />);
-    expect(localStorage.length, "nada guardado antes de digitar").toBe(0);
+    expect(localStorage.length + sessionStorage.length, "nada guardado antes de digitar").toBe(0);
     await fillRequired();
     fireEvent.change(document.querySelector<HTMLInputElement>("input[name=productType]")!, { target: { value: "digital-badge" } });
     fireEvent.change(document.querySelector<HTMLInputElement>("input[name=template]")!, { target: { value: "creative" } });
@@ -209,15 +214,87 @@ describe("formulário guardado no navegador (#105)", () => {
       .toEqual(["Ada Lovelace", "Engenheira", "empresa.com.br", "11 90000-0000", "324553", "https://exemplo.com/f.png"]);
     expect(document.querySelector<HTMLInputElement>("input[name=template]")!.value).toBe("creative");
     expect(screen.getByRole("button", { name: "Copiar assinatura" })).toBeTruthy();
-    expect(screen.getByText(GUARDADO)).toBeTruthy();
+    expect(screen.getByText(DESTA_ABA)).toBeTruthy();
   });
 
-  it("Limpar campos apaga também o que foi guardado", async () => {
+  it("sem a caixa marcada, que é o padrão, os dados somem ao fechar a aba", async () => {
+    render(<App />);
+    expect(caixa().checked).toBe(false);
+    await fillRequired();
+    expect(localStorage.length, "nada fica no navegador").toBe(0);
+    fecharEAbrir();
+    expect(valor(/Nome Completo/)).toBe("");
+  });
+
+  it("com a caixa marcada, os dados e a escolha voltam depois de fechar; desmarcar apaga na hora", async () => {
     render(<App />);
     await fillRequired();
-    expect(localStorage.getItem(CHAVE)).toContain("Ada Lovelace");
-    await userEvent.click(screen.getByRole("button", { name: "Limpar campos" }));
+    await userEvent.click(caixa());
+    expect(screen.getByText(GUARDADO)).toBeTruthy();
+    expect(sessionStorage.length, "uma cópia só").toBe(0);
+    fecharEAbrir();
+    expect(valor(/Nome Completo/)).toBe("Ada Lovelace");
+    expect(caixa().checked).toBe(true);
+
+    await userEvent.click(caixa());
     expect(localStorage.length).toBe(0);
+    expect(valor(/Nome Completo/), "a tela não perde o que foi digitado").toBe("Ada Lovelace");
+    recarregar();
+    expect([valor(/Nome Completo/), caixa().checked]).toEqual(["Ada Lovelace", false]);
+    fecharEAbrir();
+    expect(valor(/Nome Completo/)).toBe("");
+  });
+
+  it("quem já tinha dados guardados antes da caixa não perde nada, e a caixa aparece marcada", async () => {
+    localStorage.setItem(CHAVE, JSON.stringify({ fullName: "Ada Lovelace" }));
+    render(<App />);
+    expect([valor(/Nome Completo/), caixa().checked]).toEqual(["Ada Lovelace", true]);
+    expect(screen.getByText(GUARDADO)).toBeTruthy();
+    fecharEAbrir();
+    expect(valor(/Nome Completo/)).toBe("Ada Lovelace");
+  });
+
+  it("apagado em outra aba, esta deixa de lembrar e não grava de novo", async () => {
+    localStorage.setItem(CHAVE, JSON.stringify({ fullName: "Ada" }));
+    render(<App />);
+    /* A chave continua lá: é o que esta aba regravou ao abrir, depois de a outra apagar */
+    fireEvent(window, new StorageEvent("storage", { key: CHAVE, newValue: null, storageArea: sessionStorage }));
+    expect([caixa().checked, localStorage.length], "o aviso do sessionStorage não conta").toEqual([true, 1]);
+    fireEvent(window, new StorageEvent("storage", { key: CHAVE, newValue: null, storageArea: localStorage }));
+    expect(localStorage.length).toBe(0);
+    await userEvent.type(screen.getByLabelText(/Nome Completo/), " Lovelace");
+    expect([valor(/Nome Completo/), caixa().checked, localStorage.length]).toEqual(["Ada Lovelace", false, 0]);
+  });
+
+  it("os dados desta aba valem antes dos guardados por outra, e continuam depois de recarregar", async () => {
+    render(<App />);
+    await userEvent.type(screen.getByLabelText(/Nome Completo/), "Grace Hopper");
+    localStorage.setItem(CHAVE, JSON.stringify({ fullName: "Ada Lovelace" }));
+    recarregar();
+    expect([valor(/Nome Completo/), caixa().checked]).toEqual(["Grace Hopper", false]);
+    expect(localStorage.getItem(CHAVE), "o da outra aba não é apagado").toContain("Ada Lovelace");
+  });
+
+  it("com o armazenamento bloqueado, o app abre, avisa, desativa a caixa e o Limpar não quebra", async () => {
+    for (const lugar of ["localStorage", "sessionStorage"] as const) vi.spyOn(window, lugar, "get").mockImplementation(() => { throw new DOMException("bloqueado", "SecurityError"); });
+    render(<App />);
+    await fillRequired();
+    expect(screen.getByText(/não deixou guardar os dados/)).toBeTruthy();
+    expect([caixa().disabled, caixa().checked]).toEqual([true, false]);
+    expect(screen.getByRole("region", { name: "Pré-visualização" }).textContent).toContain("Ada Lovelace");
+    fireEvent(window, new StorageEvent("storage", { key: CHAVE, newValue: null }));
+    await userEvent.click(screen.getByRole("button", { name: "Limpar campos" }));
+    expect(valor(/Nome Completo/)).toBe("");
+  });
+
+  it.each([["sem a caixa", false], ["com a caixa", true]])("Limpar campos apaga também o que foi guardado, %s", async (_, marcar) => {
+    render(<App />);
+    await fillRequired();
+    if (marcar) await userEvent.click(caixa());
+    expect((marcar ? localStorage : sessionStorage).getItem(CHAVE)).toContain("Ada Lovelace");
+    await userEvent.click(screen.getByRole("button", { name: "Limpar campos" }));
+    expect(localStorage.length + sessionStorage.length).toBe(0);
+    expect(caixa().checked, "a escolha não passa para a próxima pessoa").toBe(false);
     recarregar();
     expect(valor(/Nome Completo/)).toBe("");
     expect(screen.getByText("Exemplo com dados inventados")).toBeTruthy();
@@ -251,6 +328,7 @@ describe("formulário guardado no navegador (#105)", () => {
     expect(screen.getByRole("region", { name: "Pré-visualização" }).textContent).toContain("Ada Lovelace");
     expect(screen.getByText(/não deixou guardar os dados/)).toBeTruthy();
     expect(screen.queryByText(GUARDADO)).toBeNull();
+    expect(caixa().disabled, "marcada, ainda dá para desmarcar").toBe(false);
   });
 });
 
