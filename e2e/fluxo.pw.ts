@@ -83,6 +83,27 @@ test("no site publicado, copiar e baixar registram os eventos no GoatCounter do 
     expect(contagens).toContainEqual({ path: nome, title: nome, event: true });
   }
 });
+/* Recarregar não perde os dados, Limpar campos apaga tudo, e nenhum pedido leva o que foi digitado (#105) */
+test("recarregar mantém o formulário, e Limpar campos apaga o que foi guardado", async ({ page }) => {
+  const pedidos: string[] = [];
+  await page.goto("/");
+  page.on("request", (r) => pedidos.push(`${r.method()} ${decodeURIComponent(r.url())} ${r.postData() ?? ""}`));
+  await preencher(page);
+  await page.reload();
+  const nome = page.getByLabel(/Nome Completo/);
+  await expect(nome).toHaveValue("Ada Lovelace");
+  await expect(page.getByRole("region", { name: "Pré-visualização" })).toContainText("Ada Lovelace");
+  await semViolacoes(page);
+
+  await page.getByRole("button", { name: "Limpar campos" }).click();
+  await expect(nome).toHaveValue("");
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  await page.reload();
+  await expect(nome).toHaveValue("");
+  expect(pedidos.length).toBeGreaterThan(0);
+  expect(pedidos.filter((p) => /Lovelace|90000-0000|POST/.test(p))).toEqual([]);
+});
+
 /* axe com as regras WCAG 2.x A e AA. O app não tem tema escuro próprio: o botão "Escuro" muda só o fundo da prévia */
 async function semViolacoes(page: Page) {
   // Sem transição e sem o mouse em cima: no CI o axe pegou a cor de um botão no meio da animação do MUI

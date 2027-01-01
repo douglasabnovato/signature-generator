@@ -7,7 +7,7 @@
     <img alt="App no celular, a 375 px: fim do formulário com o botão Limpar campos e, abaixo, a prévia da assinatura de Ada Lovelace no fundo escuro, com os botões Copiar assinatura e Baixar como imagem (PNG) um embaixo do outro" src="./.github/tela-atual-375.jpg" width="200" />
 </p>
 
-<p align="center"><em>Capturas de 26/12/2026, da versão deste README rodando no computador, com dados de exemplo. Para refazer as capturas: <code>node scripts/capturas.mjs</code>.</em></p>
+<p align="center"><em>Capturas de 01/01/2027, da versão deste README rodando no computador, com dados de exemplo. Para refazer as capturas: <code>node scripts/capturas.mjs</code>.</em></p>
 
 ### 🌐 Em produção
 
@@ -46,7 +46,7 @@ SIGNATURE-GENERATOR/
 │   ├── assets/
 │   ├── components/            # Signature.tsx (os 9 modelos) e o progresso
 │   ├── types/signature.ts
-│   ├── utils/                 # signatureHelpers.ts e metrics.ts
+│   ├── utils/                 # signatureHelpers.ts, formularioSalvo.ts e metrics.ts
 │   ├── App.tsx                # formulário, prévia, cópia e PNG
 │   └── main.tsx               # tema do MUI e entrada
 ├── index.html
@@ -62,13 +62,14 @@ Montar uma assinatura de e-mail, um crachá ou um cartão digital sem saber HTML
 ### 🚀 O que o app faz
 
 - **3 produtos, 9 modelos:** assinatura de e-mail (Clássico, Moderno, Minimalista), crachá (Tech Cyber, Corporate Clean, Creative Neon) e cartão digital (Mobile App, Banner Horizontal, Sleek Dark).
-- **Campos:** nome, cargo, site e telefone são obrigatórios. E-mail, foto, número do WhatsApp e links de LinkedIn, GitHub, Instagram e YouTube são opcionais. O crachá tem ainda código, validade e departamento.
+- **Campos:** nome, cargo, site e telefone são obrigatórios. E-mail, foto, número do WhatsApp e links de LinkedIn, GitHub, Instagram e YouTube são opcionais. O número do WhatsApp sem o DDI, sem o DDD ou incompleto mostra um aviso ao sair do campo. O crachá tem ainda código, validade e departamento; o que ficar vazio não aparece nele.
 - **Prévia ao vivo**, com fundo escuro ou claro. Antes de preencher, aparece um exemplo que não pode ser copiado.
 - **Copiar:** leva o HTML e o texto para a área de transferência, e avisa se a assinatura passa de 10.000 caracteres, o limite do Gmail.
 - **Baixar:** gera um PNG com o dobro da resolução.
 - **Links seguros:** só entram endereços `http` ou `https` com domínio completo. Os outros ficam fora da assinatura.
+- **Dados guardados no navegador:** o formulário volta preenchido ao recarregar. Fica só no `localStorage` deste navegador, e "Limpar campos" apaga ([#105](https://github.com/douglasabnovato/signature-generator/issues/105)).
 
-O que ainda não há: os dados não ficam salvos ao fechar a página ([#105](https://github.com/douglasabnovato/signature-generator/issues/105)), e as especialidades do cartão Mobile App são fixas no código, sem campo na tela.
+O que ainda não há: as especialidades do cartão Mobile App são fixas no código, sem campo na tela.
 
 ### 📐 Arquitetura em resumo
 
@@ -78,6 +79,7 @@ Tudo roda no navegador, sem servidor nem banco.
 main.tsx ── App.tsx (formulário, prévia, copiar e PNG)
                ├── components/Signature.tsx ── os 9 modelos, com estilo inline
                ├── utils/signatureHelpers.ts ── progresso, links seguros, avatar por iniciais
+               ├── utils/formularioSalvo.ts ── guarda e lê o formulário no localStorage
                └── utils/metrics.ts ── eventos de uso
 ```
 

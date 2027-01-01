@@ -4,12 +4,16 @@ import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toPng } from "html-to-image";
 import App, { EXAMPLE, initialState } from "../App";
-import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, initialsAvatar, mailtoLink, nameInitials, photoWarning, safeImage, safeUrl, telLink, waLink } from "../utils/signatureHelpers";
+import { CHAVE, lerFormulario } from "../utils/formularioSalvo";
+import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, initialsAvatar, mailtoLink, nameInitials, photoWarning, safeImage, safeUrl, telLink, waLink, waWarning } from "../utils/signatureHelpers";
 
 /* O html-to-image não desenha no jsdom: o teste controla o resultado do toPng (o vi.mock é içado para o topo) */
 vi.mock("html-to-image", () => ({ toPng: vi.fn() }));
 
-beforeEach(() => cleanup());
+beforeEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 afterEach(() => {
   vi.restoreAllMocks();
   delete window.goatcounter;
@@ -31,6 +35,15 @@ describe("regras", () => {
     expect(waLink("+55 (11) 90000-0000")).toBe("https://wa.me/5511900000000");
     expect(waLink("123")).toBe("");
     expect(decodeURIComponent(initialsAvatar("Ada Lovelace"))).toContain(">AL<");
+  });
+  it("WhatsApp: avisa sem DDI, sem DDD ou incompleto, e cala quando o número serve (#151)", () => {
+    for (const s of ["(11) 90000-0000", "11 90000-0000", "11 3000-0000", "1 202 555 0100", "011 90000-0000", "0055 11 90000-0000"]) expect(waWarning(s), s).toMatch(/DDI: \+55/);
+    for (const s of ["90000-0000", "abc", "+55"]) {
+      expect(waWarning(s), s).toMatch(/o link não vai aparecer/);
+      expect(waLink(s), s).toBe("");
+    }
+    expect(waWarning("+55 90000-0000")).toMatch(/Falta o DDD/);
+    for (const s of ["", "  ", "55 32 90000-0000", "+55 32 90000-0000", "+55 (11) 3000-0000", "+1 202 555 0100", "+32 470 00 00 00"]) expect(waWarning(s), s).toBe("");
   });
   it("iniciais: emoji simples ou composto fica de fora, e o acento fica com a letra", () => {
     const casos: [string, string][] = [
@@ -149,6 +162,98 @@ describe("tela", () => {
     expect(await screen.findByText(/Não foi possível copiar/)).toBeTruthy();
   });
 });
+describe("crachá sem dados inventados (#150)", () => {
+  const ESTILOS = ["tech", "corporate", "creative"];
+  const cracha = async (estilo: string) => {
+    render(<App />);
+    await fillRequired();
+    fireEvent.change(document.querySelector<HTMLInputElement>("input[name=productType]")!, { target: { value: "digital-badge" } });
+    fireEvent.change(document.querySelector<HTMLInputElement>("input[name=template]")!, { target: { value: estilo } });
+    return () => document.querySelector(".signature")!.textContent!;
+  };
+  it.each(ESTILOS)("%s: com os campos vazios ou só com espaço, sai só o que a pessoa preencheu", async (estilo) => {
+    const texto = await cracha(estilo);
+    const titulo = { tech: "CYBER ID CARD", corporate: "CREDENCIAL EXECUTIVA", creative: "CREATIVE CREW" }[estilo];
+    expect(texto()).toBe(`${titulo}Ada LovelaceEngenheira`);
+    for (const campo of [/Código do Crachá/, /Data de Validade/, /Departamento/]) fireEvent.change(screen.getByLabelText(campo), { target: { value: "  " } });
+    expect(texto()).toBe(`${titulo}Ada LovelaceEngenheira`);
+  });
+  it.each(ESTILOS)("%s: cada campo preenchido aparece sozinho, sem rótulo solto", async (estilo) => {
+    const texto = await cracha(estilo);
+    const campos: [RegExp, string, string][] = [[/Código do Crachá/, "777", "ID: 777"], [/Data de Validade/, "01-02-30", estilo === "corporate" ? "" : "EXP: 01-02-30"], [/Departamento/, "Obras", estilo === "corporate" ? "SETOR: Obras" : "Obras"]];
+    for (const [rotulo, valor, esperado] of campos) {
+      fireEvent.change(screen.getByLabelText(rotulo), { target: { value: valor } });
+      expect(texto()).toContain(esperado);
+      expect(texto().match(/ID:|EXP:|SETOR:/g) ?? []).toEqual(esperado.match(/ID:|EXP:|SETOR:/g) ?? []);
+      fireEvent.change(screen.getByLabelText(rotulo), { target: { value: "" } });
+    }
+  });
+});
+
+describe("formulário guardado no navegador (#105)", () => {
+  const valor = (rotulo: RegExp) => (screen.getByLabelText(rotulo) as HTMLInputElement).value;
+  const recarregar = () => { cleanup(); render(<App />); };
+  const GUARDADO = /guardados só neste navegador/;
+
+  it("volta preenchido, com o modelo escolhido, a foto e a prévia pronta", async () => {
+    render(<App />);
+    expect(localStorage.length, "nada guardado antes de digitar").toBe(0);
+    await fillRequired();
+    fireEvent.change(document.querySelector<HTMLInputElement>("input[name=productType]")!, { target: { value: "digital-badge" } });
+    fireEvent.change(document.querySelector<HTMLInputElement>("input[name=template]")!, { target: { value: "creative" } });
+    await userEvent.type(screen.getByLabelText(/Código do Crachá/), "324553");
+    await userEvent.click(screen.getByLabelText("Sem foto"));
+    fireEvent.change(screen.getByLabelText(/Link da Foto/), { target: { value: "https://exemplo.com/f.png" } });
+    recarregar();
+    expect([valor(/Nome Completo/), valor(/Cargo e Setor/), valor(/Site Oficial/), valor(/Telefone de Contato/), valor(/Código do Crachá/), valor(/Link da Foto/)])
+      .toEqual(["Ada Lovelace", "Engenheira", "empresa.com.br", "11 90000-0000", "324553", "https://exemplo.com/f.png"]);
+    expect(document.querySelector<HTMLInputElement>("input[name=template]")!.value).toBe("creative");
+    expect(screen.getByRole("button", { name: "Copiar assinatura" })).toBeTruthy();
+    expect(screen.getByText(GUARDADO)).toBeTruthy();
+  });
+
+  it("Limpar campos apaga também o que foi guardado", async () => {
+    render(<App />);
+    await fillRequired();
+    expect(localStorage.getItem(CHAVE)).toContain("Ada Lovelace");
+    await userEvent.click(screen.getByRole("button", { name: "Limpar campos" }));
+    expect(localStorage.length).toBe(0);
+    recarregar();
+    expect(valor(/Nome Completo/)).toBe("");
+    expect(screen.getByText("Exemplo com dados inventados")).toBeTruthy();
+  });
+
+  it("um endereço errado volta com o aviso, sem esperar a pessoa passar pelo campo", async () => {
+    render(<App />);
+    await userEvent.type(screen.getByLabelText(/E-mail profissional/), "ada@");
+    recarregar();
+    expect(screen.getByText(/Use o formato nome@empresa/)).toBeTruthy();
+  });
+
+  it.each([
+    ["texto que não é JSON", "{quebrado"], ["nulo", "null"], ["lista", "[1]"],
+    ["tipos e modelos errados", JSON.stringify({ fullName: 7, phone: null, withPhoto: "sim", productType: "toString", template: "tech", copied: true, extra: "x" })],
+  ])("conteúdo estranho guardado (%s) não quebra a página", (_, texto) => {
+    localStorage.setItem(CHAVE, texto);
+    expect(lerFormulario(initialState, { "email-signature": [["classic", ""]] })).toEqual(initialState);
+    render(<App />);
+    expect(valor(/Nome Completo/)).toBe("");
+    expect(screen.getByText("Exemplo com dados inventados")).toBeTruthy();
+  });
+
+  it("se o navegador não deixa guardar, o app funciona e avisa", async () => {
+    localStorage.setItem(CHAVE, JSON.stringify({ fullName: "Versão antiga" }));
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("cheio", "QuotaExceededError"); });
+    render(<App />);
+    /* Sem limpar o nome: o formulário vazio apagaria a chave por outro caminho e esconderia a falha */
+    await fillRequired();
+    expect(localStorage.getItem(CHAVE), "a versão antiga não fica para voltar depois").toBeNull();
+    expect(screen.getByRole("region", { name: "Pré-visualização" }).textContent).toContain("Ada Lovelace");
+    expect(screen.getByText(/não deixou guardar os dados/)).toBeTruthy();
+    expect(screen.queryByText(GUARDADO)).toBeNull();
+  });
+});
+
 describe("e-mail e foto", () => {
   it("valida o e-mail e o leva para a prévia", async () => {
     render(<App />);

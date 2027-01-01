@@ -181,23 +181,25 @@ const Signature: React.FC<SignatureProps> = (props) => {
     // GRUPO 2: CRACHÁS DIGITAIS (3 ESTILOS)
     // ==========================================
     if (props.productType === "digital-badge") {
+        /* Campo vazio não aparece: código, validade ou setor de exemplo passariam por dado da pessoa (#150) */
+        const [codigo, validade, setor] = [props.badgeId, props.badgeExpiration, props.department].map((v) => v.trim());
         // Estilo 4: Tech Cyber Neon
         if (props.template === "tech") {
             return (
                 <div className="signature" style={{ width: "280px", background: "#0b0f19", border: "1px solid #38bdf8", borderRadius: "12px", padding: "16px", fontFamily: "sans-serif", color: "#fff", boxShadow: "0 10px 25px rgba(56,189,248,0.2)" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #1e293b", paddingBottom: "8px", marginBottom: "12px" }}>
                         <span style={{ fontSize: "10px", letterSpacing: "1px", color: "#38bdf8", fontWeight: "bold" }}>CYBER ID CARD</span>
-                        <span style={{ fontSize: "10px", color: "#94a3b8" }}>{props.department || "TECH TEAM"}</span>
+                        <span style={{ fontSize: "10px", color: "#94a3b8" }}>{setor}</span>
                     </div>
                     <div style={{ textAlign: "center", marginBottom: "12px" }}>
                         <img src={avatarSrc} alt={props.fullName ? `Foto de ${props.fullName}` : ""} style={{ width: "75px", height: "75px", borderRadius: "50%", objectFit: "cover", border: "2px solid #38bdf8", margin: "0 auto" }} />
                         <div style={{ fontWeight: "bold", fontSize: "16px", marginTop: "8px" }}>{props.fullName || "Nome do Profissional"}</div>
                         <div style={{ fontSize: "12px", color: "#38bdf8" }}>{props.position || "Cargo ou Função"}</div>
                     </div>
-                    <div style={{ background: "#111827", padding: "8px", borderRadius: "6px", fontSize: "11px", display: "flex", justifyContent: "space-between", color: "#cbd5e1" }}>
-                        <span>ID: <b>{props.badgeId || "324553"}</b></span>
-                        <span>EXP: <b>{props.badgeExpiration || "31-12-28"}</b></span>
-                    </div>
+                    {(codigo || validade) && <div style={{ background: "#111827", padding: "8px", borderRadius: "6px", fontSize: "11px", display: "flex", justifyContent: "space-between", color: "#cbd5e1" }}>
+                        {codigo && <span>ID: <b>{codigo}</b></span>}
+                        {validade && <span>EXP: <b>{validade}</b></span>}
+                    </div>}
                 </div>
             );
         }
@@ -214,10 +216,10 @@ const Signature: React.FC<SignatureProps> = (props) => {
                         <div style={{ fontWeight: "bold", fontSize: "16px", marginTop: "8px", color: "#0f172a" }}>{props.fullName || "Nome Executivo"}</div>
                         <div style={{ fontSize: "12px", color: "#475569" }}>{props.position || "Diretoria / Gestão"}</div>
                     </div>
-                    <div style={{ background: "#f1f5f9", padding: "8px", borderRadius: "6px", fontSize: "11px", display: "flex", justifyContent: "space-between", color: "#334155" }}>
-                        <span>SETOR: <b>{props.department || "GERAL"}</b></span>
-                        <span>ID: <b>{props.badgeId || "102938"}</b></span>
-                    </div>
+                    {(setor || codigo) && <div style={{ background: "#f1f5f9", padding: "8px", borderRadius: "6px", fontSize: "11px", display: "flex", justifyContent: "space-between", color: "#334155" }}>
+                        {setor && <span>SETOR: <b>{setor}</b></span>}
+                        {codigo && <span>ID: <b>{codigo}</b></span>}
+                    </div>}
                 </div>
             );
         }
@@ -227,17 +229,17 @@ const Signature: React.FC<SignatureProps> = (props) => {
             <div className="signature" style={{ width: "280px", background: "linear-gradient(135deg, #7c3aed 0%, #be185d 100%)", borderRadius: "12px", padding: "16px", fontFamily: "sans-serif", color: "#fff", boxShadow: "0 10px 25px rgba(124,58,237,0.3)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: "8px", marginBottom: "8px" }}>
                     <span style={{ fontSize: "10px", letterSpacing: "1px", color: "#fef08a", fontWeight: "bold" }}>CREATIVE CREW</span>
-                    <span style={{ fontSize: "10px", color: "#f1f5f9" }}>{props.department || "DESIGN"}</span>
+                    <span style={{ fontSize: "10px", color: "#f1f5f9" }}>{setor}</span>
                 </div>
                 <div style={{ textAlign: "center", marginBottom: "12px" }}>
                     <img src={avatarSrc} alt={props.fullName ? `Foto de ${props.fullName}` : ""} style={{ width: "75px", height: "75px", borderRadius: "16px", objectFit: "cover", border: "2px solid #fff", margin: "0 auto" }} />
                     <div style={{ fontWeight: "bold", fontSize: "16px", marginTop: "8px" }}>{props.fullName || "Nome Criativo"}</div>
                     <div style={{ fontSize: "12px", color: "#fce7f3" }}>{props.position || "Especialista"}</div>
                 </div>
-                <div style={{ background: "rgba(0,0,0,0.2)", padding: "8px", borderRadius: "6px", fontSize: "11px", display: "flex", justifyContent: "space-between", color: "#fff" }}>
-                    <span>ID: <b>{props.badgeId || "998877"}</b></span>
-                    <span>EXP: <b>{props.badgeExpiration || "31-12-28"}</b></span>
-                </div>
+                {(codigo || validade) && <div style={{ background: "rgba(0,0,0,0.2)", padding: "8px", borderRadius: "6px", fontSize: "11px", display: "flex", justifyContent: "space-between", color: "#fff" }}>
+                    {codigo && <span>ID: <b>{codigo}</b></span>}
+                    {validade && <span>EXP: <b>{validade}</b></span>}
+                </div>}
             </div>
         );
     }

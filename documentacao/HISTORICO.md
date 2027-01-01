@@ -25,7 +25,7 @@ No ar em https://douglasabnovato.github.io/signature-generator/ (HTTP 200 em 09/
 **O que queremos fazer**
 
 - Do responsável: conferir as visitas no painel do GoatCounter (#87), validar a assinatura no Gmail e no Outlook (#96) e confirmar a meta (#100).
-- Do código: salvar os dados no navegador (#105); as capturas atuais no desktop e no celular, no topo, estão na `developer/sprint-2026-12-12` (#122).
+- Do código: salvar os dados no navegador (#105), feito em 01/01/2027; as capturas atuais no desktop e no celular, no topo, estão na `developer/sprint-2026-12-12` (#122).
 
 **Imagens em `.github/`**
 
