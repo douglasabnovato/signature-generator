@@ -245,7 +245,7 @@ describe("formulário guardado no navegador (#105)", () => {
     localStorage.setItem(CHAVE, JSON.stringify({ fullName: "Versão antiga" }));
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("cheio", "QuotaExceededError"); });
     render(<App />);
-    await userEvent.clear(screen.getByLabelText(/Nome Completo/));
+    /* Sem limpar o nome: o formulário vazio apagaria a chave por outro caminho e esconderia a falha */
     await fillRequired();
     expect(localStorage.getItem(CHAVE), "a versão antiga não fica para voltar depois").toBeNull();
     expect(screen.getByRole("region", { name: "Pré-visualização" }).textContent).toContain("Ada Lovelace");
