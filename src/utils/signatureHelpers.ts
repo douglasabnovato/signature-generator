@@ -46,6 +46,17 @@ export function waLink(number: string): string {
   return d.length >= 10 ? `https://wa.me/${d}` : "";
 }
 
+/* Aviso do número que não abre a conversa certa: sem o DDI, o WhatsApp lê o DDD como código de país (#151).
+   Nenhum DDI começa com 0; no Brasil, com o 55 e o DDD, são 12 ou 13 dígitos */
+export function waWarning(number: string): string {
+  const s = String(number || "").trim();
+  const d = s.replace(/\D/g, "");
+  if (!s) return "";
+  if (!waLink(s)) return "Incompleto: o link não vai aparecer.";
+  if (d.startsWith("0") || (!s.startsWith("+") && d.length <= 11)) return "Use + e o DDI: +55 11 90000-0000";
+  return s.startsWith("+55") && d.length < 12 ? "Falta o DDD: +55 11 90000-0000" : "";
+}
+
 /* Iniciais das duas primeiras palavras que têm letra ou número, com o acento junto da letra.
    Emoji e pontuação ficam de fora: cortado ao meio, o emoji fazia o encodeURIComponent falhar e a página sumir */
 export function nameInitials(name: string): string {

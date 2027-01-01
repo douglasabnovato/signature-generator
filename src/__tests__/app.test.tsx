@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { toPng } from "html-to-image";
 import App, { EXAMPLE, initialState } from "../App";
 import { CHAVE, lerFormulario } from "../utils/formularioSalvo";
-import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, initialsAvatar, mailtoLink, nameInitials, photoWarning, safeImage, safeUrl, telLink, waLink } from "../utils/signatureHelpers";
+import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, initialsAvatar, mailtoLink, nameInitials, photoWarning, safeImage, safeUrl, telLink, waLink, waWarning } from "../utils/signatureHelpers";
 
 /* O html-to-image não desenha no jsdom: o teste controla o resultado do toPng (o vi.mock é içado para o topo) */
 vi.mock("html-to-image", () => ({ toPng: vi.fn() }));
@@ -35,6 +35,15 @@ describe("regras", () => {
     expect(waLink("+55 (11) 90000-0000")).toBe("https://wa.me/5511900000000");
     expect(waLink("123")).toBe("");
     expect(decodeURIComponent(initialsAvatar("Ada Lovelace"))).toContain(">AL<");
+  });
+  it("WhatsApp: avisa sem DDI, sem DDD ou incompleto, e cala quando o número serve (#151)", () => {
+    for (const s of ["(11) 90000-0000", "11 90000-0000", "11 3000-0000", "1 202 555 0100", "011 90000-0000", "0055 11 90000-0000"]) expect(waWarning(s), s).toMatch(/DDI: \+55/);
+    for (const s of ["90000-0000", "abc", "+55"]) {
+      expect(waWarning(s), s).toMatch(/o link não vai aparecer/);
+      expect(waLink(s), s).toBe("");
+    }
+    expect(waWarning("+55 90000-0000")).toMatch(/Falta o DDD/);
+    for (const s of ["", "  ", "55 32 90000-0000", "+55 32 90000-0000", "+55 (11) 3000-0000", "+1 202 555 0100", "+32 470 00 00 00"]) expect(waWarning(s), s).toBe("");
   });
   it("iniciais: emoji simples ou composto fica de fora, e o acento fica com a letra", () => {
     const casos: [string, string][] = [
@@ -153,6 +162,34 @@ describe("tela", () => {
     expect(await screen.findByText(/Não foi possível copiar/)).toBeTruthy();
   });
 });
+describe("crachá sem dados inventados (#150)", () => {
+  const ESTILOS = ["tech", "corporate", "creative"];
+  const cracha = async (estilo: string) => {
+    render(<App />);
+    await fillRequired();
+    fireEvent.change(document.querySelector<HTMLInputElement>("input[name=productType]")!, { target: { value: "digital-badge" } });
+    fireEvent.change(document.querySelector<HTMLInputElement>("input[name=template]")!, { target: { value: estilo } });
+    return () => document.querySelector(".signature")!.textContent!;
+  };
+  it.each(ESTILOS)("%s: com os campos vazios ou só com espaço, sai só o que a pessoa preencheu", async (estilo) => {
+    const texto = await cracha(estilo);
+    const titulo = { tech: "CYBER ID CARD", corporate: "CREDENCIAL EXECUTIVA", creative: "CREATIVE CREW" }[estilo];
+    expect(texto()).toBe(`${titulo}Ada LovelaceEngenheira`);
+    for (const campo of [/Código do Crachá/, /Data de Validade/, /Departamento/]) fireEvent.change(screen.getByLabelText(campo), { target: { value: "  " } });
+    expect(texto()).toBe(`${titulo}Ada LovelaceEngenheira`);
+  });
+  it.each(ESTILOS)("%s: cada campo preenchido aparece sozinho, sem rótulo solto", async (estilo) => {
+    const texto = await cracha(estilo);
+    const campos: [RegExp, string, string][] = [[/Código do Crachá/, "777", "ID: 777"], [/Data de Validade/, "01-02-30", estilo === "corporate" ? "" : "EXP: 01-02-30"], [/Departamento/, "Obras", estilo === "corporate" ? "SETOR: Obras" : "Obras"]];
+    for (const [rotulo, valor, esperado] of campos) {
+      fireEvent.change(screen.getByLabelText(rotulo), { target: { value: valor } });
+      expect(texto()).toContain(esperado);
+      expect(texto().match(/ID:|EXP:|SETOR:/g) ?? []).toEqual(esperado.match(/ID:|EXP:|SETOR:/g) ?? []);
+      fireEvent.change(screen.getByLabelText(rotulo), { target: { value: "" } });
+    }
+  });
+});
+
 describe("formulário guardado no navegador (#105)", () => {
   const valor = (rotulo: RegExp) => (screen.getByLabelText(rotulo) as HTMLInputElement).value;
   const recarregar = () => { cleanup(); render(<App />); };

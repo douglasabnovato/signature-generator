@@ -9,7 +9,7 @@ import { toPng } from "html-to-image";
 import Signature from "./components/Signature";
 import CircularProgressWithLabel from "./components/CircularProgressWithLabel";
 import { SignatureData, ProductType } from "./types/signature";
-import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, hasRequiredData, linkWarning, mailtoLink, photoWarning, safeImage } from "./utils/signatureHelpers";
+import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, hasRequiredData, linkWarning, mailtoLink, photoWarning, safeImage, waWarning } from "./utils/signatureHelpers";
 import { guardarFormulario, lerFormulario } from "./utils/formularioSalvo";
 import "./App.css";
 import { trackEvent } from "./utils/metrics";
@@ -48,6 +48,9 @@ export const EXAMPLE = {
   email: "nome@empresa.example.com",
   linkedinUrl: "https://example.com/linkedin",
   githubUrl: "https://example.com/github",
+  badgeId: "324553",
+  badgeExpiration: "31-12-28",
+  department: "Equipe",
 } as const;
 
 const TEMPLATES: Record<ProductType, [string, string][]> = {
@@ -186,12 +189,14 @@ function App() {
   }, [state]);
   const gmailWarning = isEmail ? gmailLimitWarning(htmlLength, state.withPhoto && /^data:/i.test(state.photo.trim())) : "";
   const field = (key: keyof SignatureData, label: string, type = "text", required = false) => {
-    const url = type === "url";
-    const aviso = url && tocado[key] ? linkWarning(state[key] as string, EXEMPLO_LINK[key]) : "";
+    const whatsapp = key === "whatsappNumber";
+    const comAviso = type === "url" || whatsapp;
+    const valor = state[key] as string;
+    const aviso = !comAviso || !tocado[key] ? "" : whatsapp ? waWarning(valor) : linkWarning(valor, EXEMPLO_LINK[key]);
     return (
       <TextField key={key} fullWidth margin="dense" required={required} label={label} name={key} type={type}
-        value={state[key] as string} onChange={handleChange} onBlur={url ? handleBlur : undefined}
-        error={Boolean(aviso)} helperText={url ? aviso || " " : undefined} />
+        value={valor} onChange={handleChange} onBlur={comAviso ? handleBlur : undefined}
+        error={Boolean(aviso)} helperText={comAviso ? aviso || " " : undefined} />
     );
   };
 

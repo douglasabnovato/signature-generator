@@ -342,7 +342,7 @@ for (const width of [320, 375, 1366]) {
     await page.goto("/");
     const altura = () => page.locator("form").evaluate((el) => el.getBoundingClientRect().height);
     const antes = await altura();
-    for (const rotulo of [/Site Oficial/, /Link do LinkedIn/, /Link do GitHub/, /Link do Instagram/, /Link do Canal no YouTube/]) {
+    for (const rotulo of [/Site Oficial/, /Link do LinkedIn/, /Link do GitHub/, /Link do Instagram/, /Número do WhatsApp/, /Link do Canal no YouTube/]) {
       const campo = page.getByLabel(rotulo);
       await campo.pressSequentially("Ada");
       await expect(campo, "ainda digitando").toHaveAttribute("aria-invalid", "false");
@@ -350,7 +350,13 @@ for (const width of [320, 375, 1366]) {
       await expect(campo).toHaveAttribute("aria-invalid", "true");
       expect(await altura(), `altura do formulário com o aviso de ${rotulo}`).toBe(antes);
     }
-    await semRolagemLateral(page, "com os cinco avisos");
+    await semRolagemLateral(page, "com os seis avisos");
+    /* O aviso mais comprido do WhatsApp também cabe numa linha */
+    const whatsapp = page.getByLabel(/Número do WhatsApp/);
+    await whatsapp.fill("(11) 90000-0000");
+    await whatsapp.blur();
+    await expect(whatsapp).toHaveAccessibleDescription("Use + e o DDI: +55 11 90000-0000");
+    expect(await altura(), "altura do formulário com o aviso do DDI").toBe(antes);
   });
 }
 
