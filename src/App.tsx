@@ -1,5 +1,5 @@
 /* Digital Identity Suite: formulário à esquerda e prévia ao vivo à direita, com cópia e download em PNG */
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   AppBar, Box, Button, ButtonGroup, Container, FormControlLabel, Grid, MenuItem, Paper, Snackbar, Alert,
   Switch, TextField, Toolbar, Typography,
@@ -10,6 +10,7 @@ import Signature from "./components/Signature";
 import CircularProgressWithLabel from "./components/CircularProgressWithLabel";
 import { SignatureData, ProductType } from "./types/signature";
 import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, hasRequiredData, linkWarning, mailtoLink, photoWarning, safeImage } from "./utils/signatureHelpers";
+import { guardarFormulario, lerFormulario } from "./utils/formularioSalvo";
 import "./App.css";
 import { trackEvent } from "./utils/metrics";
 
@@ -103,11 +104,15 @@ const EXEMPLO_LINK: Partial<Record<keyof SignatureData, string>> = {
 };
 
 function App() {
-  const [state, setState] = useState<SignatureData>(initialState);
+  const [state, setState] = useState<SignatureData>(() => lerFormulario(initialState, TEMPLATES));
+  /* A cada mudança, o navegador guarda o formulário; "Limpar campos" volta ao início e apaga o que foi guardado (#105) */
+  const [guardado, setGuardado] = useState(true);
+  useEffect(() => setGuardado(guardarFormulario(state, initialState)), [state]);
   const [toast, setToast] = useState<{ open: boolean; message: string; severity: "success" | "error" }>({ open: false, message: "", severity: "success" });
   const [dark, setDark] = useState(true);
-  /* Campos de que a pessoa já saiu: o aviso de formato só aparece depois disso, para não acusar erro no meio da digitação */
-  const [tocado, setTocado] = useState<Record<string, boolean>>({});
+  /* Campos de que a pessoa já saiu: o aviso de formato só aparece depois disso, para não acusar erro no meio da digitação.
+     O que voltou preenchido conta como já visitado */
+  const [tocado, setTocado] = useState<Record<string, boolean>>(() => Object.fromEntries(Object.entries(state).map(([k, v]) => [k, v !== ""])));
   const handleBlur = (event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name } = event.target;
     setTocado((prev) => (prev[name] ? prev : { ...prev, [name]: true }));
@@ -223,6 +228,11 @@ function App() {
                   slotProps={{ formHelperText: { sx: photoHint ? { color: "#92400e" } : undefined } }} />
               )}
               <Button disabled={pristine} onClick={() => { setState(initialState); setTocado({}); }} color="secondary" sx={{ mt: 1 }}>Limpar campos</Button>
+              <Typography variant="caption" component="p" sx={{ mt: 1, color: "#475569" }}>
+                {guardado
+                  ? "Os dados ficam guardados só neste navegador. Em computador compartilhado, limpe os campos ao terminar."
+                  : "Este navegador não deixou guardar os dados: eles somem ao fechar ou recarregar a página."}
+              </Typography>
             </Box>
           </Paper>
         </Grid>

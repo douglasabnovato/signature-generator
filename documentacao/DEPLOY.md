@@ -59,7 +59,7 @@ Publicar uma SPA em React + Vite (sem backend, sem variáveis de ambiente) de fo
 ### Limitações e pontos de atenção
 
 - Plano gratuito do Pages: repositório público, 1 GB de site, 100 GB/mês de banda, 10 builds/hora. Folgado para este app.
-- Não há dados pessoais armazenados: tudo fica no navegador de quem usa. A foto padrão de pessoa real (`src/assets/steve-jobs.jpg`) sai do repositório no passo de `git rm`.
+- Não há dados pessoais armazenados no servidor: tudo fica no navegador de quem usa. O formulário fica no `localStorage` até a pessoa limpar os campos (#105). A foto padrão de pessoa real (`src/assets/steve-jobs.jpg`) sai do repositório no passo de `git rm`.
 - `npm audit`: 0 vulnerabilidades (produção e desenvolvimento).
 
 ## 3. Solução (passo a passo)

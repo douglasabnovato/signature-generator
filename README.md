@@ -46,7 +46,7 @@ SIGNATURE-GENERATOR/
 │   ├── assets/
 │   ├── components/            # Signature.tsx (os 9 modelos) e o progresso
 │   ├── types/signature.ts
-│   ├── utils/                 # signatureHelpers.ts e metrics.ts
+│   ├── utils/                 # signatureHelpers.ts, formularioSalvo.ts e metrics.ts
 │   ├── App.tsx                # formulário, prévia, cópia e PNG
 │   └── main.tsx               # tema do MUI e entrada
 ├── index.html
@@ -67,8 +67,9 @@ Montar uma assinatura de e-mail, um crachá ou um cartão digital sem saber HTML
 - **Copiar:** leva o HTML e o texto para a área de transferência, e avisa se a assinatura passa de 10.000 caracteres, o limite do Gmail.
 - **Baixar:** gera um PNG com o dobro da resolução.
 - **Links seguros:** só entram endereços `http` ou `https` com domínio completo. Os outros ficam fora da assinatura.
+- **Dados guardados no navegador:** o formulário volta preenchido ao recarregar. Fica só no `localStorage` deste navegador, e "Limpar campos" apaga ([#105](https://github.com/douglasabnovato/signature-generator/issues/105)).
 
-O que ainda não há: os dados não ficam salvos ao fechar a página ([#105](https://github.com/douglasabnovato/signature-generator/issues/105)), e as especialidades do cartão Mobile App são fixas no código, sem campo na tela.
+O que ainda não há: as especialidades do cartão Mobile App são fixas no código, sem campo na tela.
 
 ### 📐 Arquitetura em resumo
 
@@ -78,6 +79,7 @@ Tudo roda no navegador, sem servidor nem banco.
 main.tsx ── App.tsx (formulário, prévia, copiar e PNG)
                ├── components/Signature.tsx ── os 9 modelos, com estilo inline
                ├── utils/signatureHelpers.ts ── progresso, links seguros, avatar por iniciais
+               ├── utils/formularioSalvo.ts ── guarda e lê o formulário no localStorage
                └── utils/metrics.ts ── eventos de uso
 ```
 

@@ -4,12 +4,16 @@ import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toPng } from "html-to-image";
 import App, { EXAMPLE, initialState } from "../App";
+import { CHAVE, lerFormulario } from "../utils/formularioSalvo";
 import { GMAIL_LIMIT, calculateProgress, gmailLimitWarning, initialsAvatar, mailtoLink, nameInitials, photoWarning, safeImage, safeUrl, telLink, waLink } from "../utils/signatureHelpers";
 
 /* O html-to-image não desenha no jsdom: o teste controla o resultado do toPng (o vi.mock é içado para o topo) */
 vi.mock("html-to-image", () => ({ toPng: vi.fn() }));
 
-beforeEach(() => cleanup());
+beforeEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 afterEach(() => {
   vi.restoreAllMocks();
   delete window.goatcounter;
@@ -149,6 +153,70 @@ describe("tela", () => {
     expect(await screen.findByText(/Não foi possível copiar/)).toBeTruthy();
   });
 });
+describe("formulário guardado no navegador (#105)", () => {
+  const valor = (rotulo: RegExp) => (screen.getByLabelText(rotulo) as HTMLInputElement).value;
+  const recarregar = () => { cleanup(); render(<App />); };
+  const GUARDADO = /guardados só neste navegador/;
+
+  it("volta preenchido, com o modelo escolhido, a foto e a prévia pronta", async () => {
+    render(<App />);
+    expect(localStorage.length, "nada guardado antes de digitar").toBe(0);
+    await fillRequired();
+    fireEvent.change(document.querySelector<HTMLInputElement>("input[name=productType]")!, { target: { value: "digital-badge" } });
+    fireEvent.change(document.querySelector<HTMLInputElement>("input[name=template]")!, { target: { value: "creative" } });
+    await userEvent.type(screen.getByLabelText(/Código do Crachá/), "324553");
+    await userEvent.click(screen.getByLabelText("Sem foto"));
+    fireEvent.change(screen.getByLabelText(/Link da Foto/), { target: { value: "https://exemplo.com/f.png" } });
+    recarregar();
+    expect([valor(/Nome Completo/), valor(/Cargo e Setor/), valor(/Site Oficial/), valor(/Telefone de Contato/), valor(/Código do Crachá/), valor(/Link da Foto/)])
+      .toEqual(["Ada Lovelace", "Engenheira", "empresa.com.br", "11 90000-0000", "324553", "https://exemplo.com/f.png"]);
+    expect(document.querySelector<HTMLInputElement>("input[name=template]")!.value).toBe("creative");
+    expect(screen.getByRole("button", { name: "Copiar assinatura" })).toBeTruthy();
+    expect(screen.getByText(GUARDADO)).toBeTruthy();
+  });
+
+  it("Limpar campos apaga também o que foi guardado", async () => {
+    render(<App />);
+    await fillRequired();
+    expect(localStorage.getItem(CHAVE)).toContain("Ada Lovelace");
+    await userEvent.click(screen.getByRole("button", { name: "Limpar campos" }));
+    expect(localStorage.length).toBe(0);
+    recarregar();
+    expect(valor(/Nome Completo/)).toBe("");
+    expect(screen.getByText("Exemplo com dados inventados")).toBeTruthy();
+  });
+
+  it("um endereço errado volta com o aviso, sem esperar a pessoa passar pelo campo", async () => {
+    render(<App />);
+    await userEvent.type(screen.getByLabelText(/E-mail profissional/), "ada@");
+    recarregar();
+    expect(screen.getByText(/Use o formato nome@empresa/)).toBeTruthy();
+  });
+
+  it.each([
+    ["texto que não é JSON", "{quebrado"], ["nulo", "null"], ["lista", "[1]"],
+    ["tipos e modelos errados", JSON.stringify({ fullName: 7, phone: null, withPhoto: "sim", productType: "toString", template: "tech", copied: true, extra: "x" })],
+  ])("conteúdo estranho guardado (%s) não quebra a página", (_, texto) => {
+    localStorage.setItem(CHAVE, texto);
+    expect(lerFormulario(initialState, { "email-signature": [["classic", ""]] })).toEqual(initialState);
+    render(<App />);
+    expect(valor(/Nome Completo/)).toBe("");
+    expect(screen.getByText("Exemplo com dados inventados")).toBeTruthy();
+  });
+
+  it("se o navegador não deixa guardar, o app funciona e avisa", async () => {
+    localStorage.setItem(CHAVE, JSON.stringify({ fullName: "Versão antiga" }));
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("cheio", "QuotaExceededError"); });
+    render(<App />);
+    await userEvent.clear(screen.getByLabelText(/Nome Completo/));
+    await fillRequired();
+    expect(localStorage.getItem(CHAVE), "a versão antiga não fica para voltar depois").toBeNull();
+    expect(screen.getByRole("region", { name: "Pré-visualização" }).textContent).toContain("Ada Lovelace");
+    expect(screen.getByText(/não deixou guardar os dados/)).toBeTruthy();
+    expect(screen.queryByText(GUARDADO)).toBeNull();
+  });
+});
+
 describe("e-mail e foto", () => {
   it("valida o e-mail e o leva para a prévia", async () => {
     render(<App />);
