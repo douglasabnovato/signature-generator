@@ -180,7 +180,7 @@ describe("crachá sem dados inventados (#150)", () => {
   });
   it.each(ESTILOS)("%s: cada campo preenchido aparece sozinho, sem rótulo solto", async (estilo) => {
     const texto = await cracha(estilo);
-    const campos: [RegExp, string, string][] = [[/Código do Crachá/, "777", "ID: 777"], [/Data de Validade/, "01-02-30", estilo === "corporate" ? "" : "EXP: 01-02-30"], [/Departamento/, "Obras", estilo === "corporate" ? "SETOR: Obras" : "Obras"]];
+    const campos: [RegExp, string, string][] = [[/Código do Crachá/, "777", "ID: 777"], [/Data de Validade/, "01-02-30", "EXP: 01-02-30"], [/Departamento/, "Obras", estilo === "corporate" ? "SETOR: Obras" : "Obras"]];
     for (const [rotulo, valor, esperado] of campos) {
       fireEvent.change(screen.getByLabelText(rotulo), { target: { value: valor } });
       expect(texto()).toContain(esperado);

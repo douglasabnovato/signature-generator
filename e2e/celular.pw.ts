@@ -360,4 +360,25 @@ for (const width of [320, 375, 1366]) {
   });
 }
 
+test("a 320 px, o crachá Corporate Clean mostra setor comprido, código e validade dentro do cartão (#154)", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.goto("/");
+  await page.getByRole("combobox", { name: /Produto de Identidade Digital/ }).click();
+  await page.getByRole("option", { name: "Crachá Digital (ID Card)" }).click();
+  await page.getByRole("combobox", { name: /Estilo do Design/ }).click();
+  await page.getByRole("option", { name: "Corporate Clean (Executivo)" }).click();
+  for (const [rotulo, valor] of [[/Nome Completo/, "Ada Lovelace"], [/Cargo e Setor/, "Engenheira"], [/Site Oficial/, "empresa.example.com"], [/Telefone de Contato/, "11 90000-0000"], [/Código do Crachá/, "324553"], [/Data de Validade/, "01-02-30"]] as const) await page.getByLabel(rotulo).fill(valor);
+  for (const setor of ["Obras", "Departamento de Infraestrutura, Segurança e Manutenção Predial", "S".repeat(60)]) {
+    await page.getByLabel(/Departamento/).fill(setor);
+    const cartao = page.locator(".preview .signature");
+    await expect(cartao).toContainText(`SETOR: ${setor}ID: 324553EXP: 01-02-30`);
+    const medida = await cartao.evaluate((el) => {
+      const linha = (inicio: string) => [...el.querySelectorAll("span")].find((s) => s.textContent!.startsWith(inicio))!.getBoundingClientRect();
+      const [s, id, exp, c] = [linha("SETOR:"), linha("ID:"), linha("EXP:"), el.getBoundingClientRect()];
+      return { sobra: el.scrollWidth - el.clientWidth, direita: Math.max(s.right, id.right, exp.right) <= c.right, abaixo: id.top >= s.bottom, mesmaLinha: id.top === exp.top && id.right < exp.left };
+    });
+    expect(medida, setor).toEqual({ sobra: 0, direita: true, abaixo: true, mesmaLinha: true });
+  }
+});
+
 /* Fim de e2e/celular.pw.ts */

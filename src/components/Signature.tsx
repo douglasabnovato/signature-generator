@@ -216,9 +216,11 @@ const Signature: React.FC<SignatureProps> = (props) => {
                         <div style={{ fontWeight: "bold", fontSize: "16px", marginTop: "8px", color: "#0f172a" }}>{props.fullName || "Nome Executivo"}</div>
                         <div style={{ fontSize: "12px", color: "#475569" }}>{props.position || "Diretoria / Gestão"}</div>
                     </div>
-                    {(setor || codigo) && <div style={{ background: "#f1f5f9", padding: "8px", borderRadius: "6px", fontSize: "11px", display: "flex", justifyContent: "space-between", color: "#334155" }}>
-                        {setor && <span>SETOR: <b>{setor}</b></span>}
+                    {/* O setor tem a linha dele: comprido, não aperta o código nem a validade (#154) */}
+                    {(setor || codigo || validade) && <div style={{ background: "#f1f5f9", padding: "8px", borderRadius: "6px", fontSize: "11px", display: "flex", flexWrap: "wrap", gap: "4px 8px", justifyContent: "space-between", color: "#334155", overflowWrap: "anywhere" }}>
+                        {setor && <span style={{ flexBasis: "100%" }}>SETOR: <b>{setor}</b></span>}
                         {codigo && <span>ID: <b>{codigo}</b></span>}
+                        {validade && <span>EXP: <b>{validade}</b></span>}
                     </div>}
                 </div>
             );
